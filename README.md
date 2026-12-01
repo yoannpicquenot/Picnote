@@ -179,5 +179,32 @@ Les migrations se trouvent dans `supabase/migrations/` et s'appliquent avec `sup
 | `make analyze`    | Analyse statique                                       |
 | `make l10n`       | Regénère les traductions après édition de `lib/l10n/*.arb` |
 | `make apk`        | APK Android release                                    |
+| `make distribute` | APK release envoyé aux testeurs (Firebase App Distribution) |
 | `make appbundle`  | App Bundle pour le Play Store                          |
 | `make ipa`        | Archive iOS (macOS uniquement)                         |
+
+### Distribuer aux testeurs
+
+Les builds de test Android passent par **Firebase App Distribution**. Les testeurs reçoivent un e-mail d'invitation,
+puis installent l'app depuis le lien ou l'app Firebase App Tester.
+
+```sh
+make distribute NOTES="Pense-bête, 3 onglets"     # au groupe home
+make distribute GROUP="home,amis" NOTES="..."     # à d'autres groupes (leurs ID, séparés par des virgules)
+```
+
+- **Avant chaque envoi**, augmenter le numéro de build dans `pubspec.yaml` (`1.0.0+1` → `1.0.0+2`), sinon le téléphone
+  ne propose pas la mise à jour.
+- **Les ID des groupes** : `firebase appdistribution:groups:list --project picnote-b8c02`.
+- **Une fois par poste** : `firebase login`, et un fichier `android/key.properties` (ignoré par git) qui indique la clé
+  de signature des builds release :
+
+  ```properties
+  storeFile=C:/chemin/vers/picnote-upload.jks
+  storePassword=...
+  keyAlias=upload
+  keyPassword=...
+  ```
+
+  Sans ce fichier, le build est signé avec la clé de debug, et les téléphones refusent la mise à jour. Toujours signer
+  avec la même clé : la perdre empêche de mettre à jour l'app déjà installée.
