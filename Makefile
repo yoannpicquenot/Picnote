@@ -3,7 +3,7 @@
 
 ENV := --dart-define-from-file=env.json
 
-.PHONY: run run-demo apk appbundle ipa test analyze l10n
+.PHONY: run run-demo apk distribute appbundle ipa test analyze l10n
 
 ## Run against Supabase on a device or emulator
 run:
@@ -16,6 +16,15 @@ run-demo:
 ## Android APK
 apk:
 	flutter build apk --release $(ENV)
+
+## Build the APK and send it to the "maison" testers on Firebase App
+## Distribution. Bump the build number in pubspec.yaml first.
+## With release notes: make distribute NOTES="Pense-bête"
+FIREBASE_APP := 1:1055647633275:android:3df4ff10c3c671247fb7de
+NOTES ?=
+distribute: apk
+	firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
+		--app $(FIREBASE_APP) --groups maison --release-notes "$(NOTES)"
 
 ## Android App Bundle, for the Play Store
 appbundle:
