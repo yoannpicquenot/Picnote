@@ -17,14 +17,16 @@ run-demo:
 apk:
 	flutter build apk --release $(ENV)
 
-## Build the APK and send it to the "maison" testers on Firebase App
+## Build the APK and send it to the "home" testers on Firebase App
 ## Distribution. Bump the build number in pubspec.yaml first.
 ## With release notes: make distribute NOTES="Pense-bête"
+## To other groups (their IDs, comma-separated): make distribute GROUP="home,friends"
 FIREBASE_APP := 1:1055647633275:android:3df4ff10c3c671247fb7de
 NOTES ?=
+GROUP ?= home
 distribute: apk
 	firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
-		--app $(FIREBASE_APP) --groups maison --release-notes "$(NOTES)"
+		--app $(FIREBASE_APP) --groups "$(GROUP)" --release-notes "$(NOTES)"
 
 ## Android App Bundle, for the Play Store
 appbundle:
