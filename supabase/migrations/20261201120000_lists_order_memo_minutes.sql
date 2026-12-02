@@ -1,13 +1,17 @@
--- Lists keep the order chosen on the Lists page: position, smallest first.
--- Lists never arranged, and lists created since, have none and come first,
--- the newest on top. Home shows the favorites (pinned) in that same order,
--- so pin_order is no longer used.
-alter table public.lists add column position double precision;
+-- Lists page order, and Pense-bête reminders to the minute.
+--
+-- 1. The lists keep the order they are arranged in on the Lists page (a
+--    long press moves them). Smallest first; null for lists never
+--    arranged, which come first, newest first: a new list arrives on top.
+--    Home shows the favorites (pinned) in that same order, so pin_order is
+--    no longer used.
+--
+-- 2. A Pense-bête reminder may ring at any time of the day (minutes by
+--    fives), not only on the hour.
 
--- Pense-bête reminders ring at any minute ("20 h 30"), not only on the hour.
+alter table public.lists add column position double precision;
 alter table public.memo_tasks
   add column remind_minute smallint not null default 0 check (remind_minute between 0 and 59);
-
 create or replace function public.claim_memo_reminders()
 returns table (task_id uuid, title text, author_name text, repeat text, remind_on date, devices jsonb)
 language plpgsql security definer set search_path = '' as $$
@@ -79,4 +83,5 @@ begin
     end if;
   end loop;
 end $$;
-
+revoke execute on function public.claim_memo_reminders() from public, anon, authenticated;
+grant execute on function public.claim_memo_reminders() to service_role;
