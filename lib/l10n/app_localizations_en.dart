@@ -498,6 +498,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabNotes => 'Notes';
 
   @override
+  String get listsTabTitle => 'Lists.';
+
+  @override
+  String get notesTabTitle => 'Notes.';
+
+  @override
   String get newNote => 'New note';
 
   @override
@@ -654,9 +660,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get personalListOnlyYou => 'Personal list, only you can see it';
-
-  @override
-  String get allListsTitle => 'All lists.';
 
   @override
   String get noListsYet => 'No lists yet.';
@@ -1106,38 +1109,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingChangedYet => 'Nothing changed yet';
 
   @override
-  String get pinnedTitle => 'Pinned.';
-
-  @override
-  String get otherListsTitle => 'Other lists.';
-
-  @override
-  String get pinHint => 'Pin up to 4 lists to see them on home.';
-
-  @override
-  String get homeFull => 'Home is full. Unpin a list to pin another.';
-
-  @override
-  String pinNamed(String name) {
-    return 'Pin $name';
-  }
-
-  @override
-  String unpinNamed(String name) {
-    return 'Unpin $name';
-  }
-
-  @override
   String get latestChanges => 'Latest changes';
-
-  @override
-  String get pinnedOnHome => 'Pinned to home';
-
-  @override
-  String get pinnedToHomeSub => 'Shown on your home screen';
-
-  @override
-  String get onlyInAllLists => 'Only in “All lists”';
 
   @override
   String partnerSeesAndEdits(String name) {
@@ -1228,11 +1200,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String listDoneUnpin(String name) {
-    return '“$name” is done. Unpin it?';
+    return '“$name” is done. Remove it from favorites?';
   }
 
   @override
-  String get unpin => 'Unpin';
+  String get unpin => 'Remove';
 
   @override
   String partnerCreatedList(String who, String name) {
@@ -1316,12 +1288,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createdByYou => 'Created by you';
 
   @override
-  String get pinnedToHome => 'List pinned to home';
-
-  @override
-  String get unpinnedFromHome => 'List removed from home';
-
-  @override
   String partnerEditedList(String who, String name) {
     return '$who edited the list “$name”';
   }
@@ -1387,9 +1353,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoNone => 'None';
 
   @override
-  String get memoPick => 'Pick…';
-
-  @override
   String get memoRepeatNever => 'Never';
 
   @override
@@ -1435,4 +1398,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newItem => 'New item';
+
+  @override
+  String get addToFavorites => 'Add to favorites';
+
+  @override
+  String get favoriteOnHome => 'Shown on your home';
+
+  @override
+  String favoritePlacesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spots left on home',
+      one: '1 spot left on home',
+      zero: 'No room left on home',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoritesFull(int max) {
+    return 'Favorites full ($max/$max)';
+  }
+
+  @override
+  String get otherDateOrTime => 'Other date or time';
+
+  @override
+  String get dateAndTimeTitle => 'Date and time.';
+
+  @override
+  String get hourWheel => 'Hour';
+
+  @override
+  String get minuteWheel => 'Minutes';
 }

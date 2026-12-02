@@ -17,7 +17,7 @@ void main() {
     bool shared = true,
     String? creatorId,
     bool? pinned,
-    bool homeFull = false,
+    int freeFavorites = 1,
     Future<void> Function(bool pinned)? onSetPinned,
     bool canShare = true,
     bool canDelete = true,
@@ -46,7 +46,7 @@ void main() {
                     theme: ListTheme.app,
                     creatorId: creatorId,
                     pinned: pinned,
-                    homeFull: homeFull,
+                    freeFavorites: freeFavorites,
                     onSetPinned: onSetPinned,
                     canShare: canShare,
                     canDelete: canDelete,
@@ -64,8 +64,8 @@ void main() {
     return () => picked;
   }
 
-  testWidgets('a list: pinned and shared switches, delete, then who created it', (tester) async {
-    final picked = await pumpMenu(
+  testWidgets('a list: favorite and shared switches, delete, then who created it', (tester) async {
+    await pumpMenu(
       tester,
       pinned: true,
       creatorId: kMe.id,
@@ -81,47 +81,43 @@ void main() {
       ],
     );
 
-    expect(find.text('Épinglée sur l’accueil'), findsOneWidget);
-    expect(find.text('Visible sur ton accueil'), findsOneWidget);
+    expect(find.text('Ajouter aux favoris'), findsOneWidget);
+    expect(find.text('Affichée sur ton accueil'), findsOneWidget);
     expect(find.text('Liste partagée'), findsOneWidget);
     expect(find.text('Yoann la voit et peut la modifier'), findsOneWidget);
     expect(find.byType(PnToggle), findsNWidgets(2));
     expect(find.text('Yoann a ajouté « Café »'), findsOneWidget);
     expect(find.text('Créée par toi'), findsOneWidget);
-
-    await tester.tap(find.text('Épinglée sur l’accueil'));
-    await tester.pumpAndSettle();
-    // No onSetPinned here: the screen handles it.
-    expect(picked(), ItemMenuAction.togglePin);
   });
 
-  testWidgets('room on home: the switch pins in place, the menu stays open', (tester) async {
+  testWidgets('the favorite switch works in place, the menu stays open', (tester) async {
     final calls = <bool>[];
-    final picked = await pumpMenu(tester, pinned: false, onSetPinned: (v) async => calls.add(v));
-    expect(find.text('Seulement dans « Toutes les listes »'), findsOneWidget);
+    final picked = await pumpMenu(tester, pinned: false, freeFavorites: 2, onSetPinned: (v) async => calls.add(v));
+    expect(find.text('2 places libres sur l’accueil'), findsOneWidget);
 
-    await tester.tap(find.text('Épinglée sur l’accueil'));
+    await tester.tap(find.text('Ajouter aux favoris'));
     await tester.pumpAndSettle();
     expect(calls, [true]);
-    expect(find.text('Visible sur ton accueil'), findsOneWidget);
+    expect(find.text('Affichée sur ton accueil'), findsOneWidget);
     expect(tester.widget<PnToggle>(find.byType(PnToggle).first).on, isTrue);
     expect(picked(), isNull, reason: 'still open');
 
     // And back.
-    await tester.tap(find.text('Épinglée sur l’accueil'));
+    await tester.tap(find.text('Ajouter aux favoris'));
     await tester.pumpAndSettle();
     expect(calls, [true, false]);
-    expect(find.text('Seulement dans « Toutes les listes »'), findsOneWidget);
+    expect(find.text('2 places libres sur l’accueil'), findsOneWidget);
   });
 
-  testWidgets('home full: pinning leaves the menu, to make room first', (tester) async {
+  testWidgets('favorites full: the switch is greyed and does nothing', (tester) async {
     final calls = <bool>[];
-    final picked = await pumpMenu(tester, pinned: false, homeFull: true, onSetPinned: (v) async => calls.add(v));
+    final picked = await pumpMenu(tester, pinned: false, freeFavorites: 0, onSetPinned: (v) async => calls.add(v));
+    expect(find.text('Favoris complets (4/4)'), findsOneWidget);
 
-    await tester.tap(find.text('Épinglée sur l’accueil'));
+    await tester.tap(find.text('Ajouter aux favoris'));
     await tester.pumpAndSettle();
-    expect(picked(), ItemMenuAction.togglePin);
     expect(calls, isEmpty);
+    expect(picked(), isNull);
   });
 
   testWidgets('a note the other wrote: sharing and deleting greyed, with the reason', (tester) async {

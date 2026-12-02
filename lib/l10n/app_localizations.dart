@@ -956,6 +956,18 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get tabNotes;
 
+  /// No description provided for @listsTabTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Listes.'**
+  String get listsTabTitle;
+
+  /// No description provided for @notesTabTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notes.'**
+  String get notesTabTitle;
+
   /// No description provided for @newNote.
   ///
   /// In fr, this message translates to:
@@ -1219,12 +1231,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Liste perso, visible par toi uniquement'**
   String get personalListOnlyYou;
-
-  /// No description provided for @allListsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Toutes les listes.'**
-  String get allListsTitle;
 
   /// No description provided for @noListsYet.
   ///
@@ -1964,65 +1970,11 @@ abstract class AppLocalizations {
   /// **'Rien de modifié pour l’instant'**
   String get nothingChangedYet;
 
-  /// No description provided for @pinnedTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Épinglées.'**
-  String get pinnedTitle;
-
-  /// No description provided for @otherListsTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Autres listes.'**
-  String get otherListsTitle;
-
-  /// No description provided for @pinHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Épingle jusqu’à 4 listes pour les voir sur l’accueil.'**
-  String get pinHint;
-
-  /// No description provided for @homeFull.
-  ///
-  /// In fr, this message translates to:
-  /// **'L’accueil est plein. Retire une liste pour en épingler une autre.'**
-  String get homeFull;
-
-  /// No description provided for @pinNamed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Épingler {name}'**
-  String pinNamed(String name);
-
-  /// No description provided for @unpinNamed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Désépingler {name}'**
-  String unpinNamed(String name);
-
   /// No description provided for @latestChanges.
   ///
   /// In fr, this message translates to:
   /// **'Dernières modifs'**
   String get latestChanges;
-
-  /// No description provided for @pinnedOnHome.
-  ///
-  /// In fr, this message translates to:
-  /// **'Épinglée sur l’accueil'**
-  String get pinnedOnHome;
-
-  /// No description provided for @pinnedToHomeSub.
-  ///
-  /// In fr, this message translates to:
-  /// **'Visible sur ton accueil'**
-  String get pinnedToHomeSub;
-
-  /// No description provided for @onlyInAllLists.
-  ///
-  /// In fr, this message translates to:
-  /// **'Seulement dans « Toutes les listes »'**
-  String get onlyInAllLists;
 
   /// No description provided for @partnerSeesAndEdits.
   ///
@@ -2105,13 +2057,13 @@ abstract class AppLocalizations {
   /// No description provided for @listDoneUnpin.
   ///
   /// In fr, this message translates to:
-  /// **'« {name} » est terminée. La désépingler ?'**
+  /// **'« {name} » est terminée. La retirer des favoris ?'**
   String listDoneUnpin(String name);
 
   /// No description provided for @unpin.
   ///
   /// In fr, this message translates to:
-  /// **'Désépingler'**
+  /// **'Retirer'**
   String get unpin;
 
   /// No description provided for @partnerCreatedList.
@@ -2234,18 +2186,6 @@ abstract class AppLocalizations {
   /// **'Créée par toi'**
   String get createdByYou;
 
-  /// No description provided for @pinnedToHome.
-  ///
-  /// In fr, this message translates to:
-  /// **'Liste épinglée sur l’accueil'**
-  String get pinnedToHome;
-
-  /// No description provided for @unpinnedFromHome.
-  ///
-  /// In fr, this message translates to:
-  /// **'Liste retirée de l’accueil'**
-  String get unpinnedFromHome;
-
   /// No description provided for @partnerEditedList.
   ///
   /// In fr, this message translates to:
@@ -2360,12 +2300,6 @@ abstract class AppLocalizations {
   /// **'Aucun'**
   String get memoNone;
 
-  /// No description provided for @memoPick.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir…'**
-  String get memoPick;
-
   /// No description provided for @memoRepeatNever.
   ///
   /// In fr, this message translates to:
@@ -2443,6 +2377,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouvel élément'**
   String get newItem;
+
+  /// No description provided for @addToFavorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter aux favoris'**
+  String get addToFavorites;
+
+  /// No description provided for @favoriteOnHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichée sur ton accueil'**
+  String get favoriteOnHome;
+
+  /// No description provided for @favoritePlacesLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Plus de place sur l’accueil} =1{1 place libre sur l’accueil} other{{count} places libres sur l’accueil}}'**
+  String favoritePlacesLeft(int count);
+
+  /// No description provided for @favoritesFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Favoris complets ({max}/{max})'**
+  String favoritesFull(int max);
+
+  /// No description provided for @otherDateOrTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre date ou heure'**
+  String get otherDateOrTime;
+
+  /// No description provided for @dateAndTimeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date et heure.'**
+  String get dateAndTimeTitle;
+
+  /// No description provided for @hourWheel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure'**
+  String get hourWheel;
+
+  /// No description provided for @minuteWheel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Minutes'**
+  String get minuteWheel;
 }
 
 class _AppLocalizationsDelegate

@@ -88,6 +88,7 @@ class MemoRepositorySupabase extends MemoRepository with SyncedRepository {
       forBoth: draft.forBoth,
       remindOn: draft.remindOn,
       remindHour: draft.remindHour,
+      remindMinute: draft.remindMinute,
       repeat: draft.repeat,
       authorId: authorId,
     );
@@ -112,7 +113,11 @@ class MemoRepositorySupabase extends MemoRepository with SyncedRepository {
       ..remove('position')
       ..remove('author_id');
     // A new reminder rings again.
-    if (before.remindOn != task.remindOn || before.remindHour != task.remindHour) row['notified_on'] = null;
+    if (before.remindOn != task.remindOn ||
+        before.remindHour != task.remindHour ||
+        before.remindMinute != task.remindMinute) {
+      row['notified_on'] = null;
+    }
     return push(() => client.from('memo_tasks').update(row).eq('id', task.id));
   }
 

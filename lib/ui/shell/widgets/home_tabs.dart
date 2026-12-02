@@ -48,7 +48,6 @@ class _HomeTabsState extends State<HomeTabs> {
 
   @override
   Widget build(BuildContext context) {
-    final day = isDaytime();
     return TabPager(
       index: widget.index,
       pages: widget.pages,
@@ -58,8 +57,10 @@ class _HomeTabsState extends State<HomeTabs> {
         children: [
           const SizedBox(width: double.infinity),
           Positioned(
-            right: day ? -70 : -12,
-            top: day ? 18 : 34,
+            // 16 from the screen's right edge (the page has 20), 50 under
+            // the header's top.
+            right: -4,
+            top: 50,
             child: Watermark(winking: _wink),
           ),
         ],

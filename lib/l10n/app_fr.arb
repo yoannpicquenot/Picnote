@@ -288,6 +288,8 @@
   "joinHousehold": "Rejoindre le foyer",
   "tabLists": "Listes",
   "tabNotes": "Notes",
+  "listsTabTitle": "Listes.",
+  "notesTabTitle": "Notes.",
   "newNote": "Nouvelle note",
   "newList": "Nouvelle liste",
   "settings": "Réglages",
@@ -395,7 +397,6 @@
   "mascot": "Mascotte",
   "sharedList": "Liste partagée",
   "personalListOnlyYou": "Liste perso, visible par toi uniquement",
-  "allListsTitle": "Toutes les listes.",
   "noListsYet": "Aucune liste pour l’instant.",
   "deleteNamed": "Supprimer {name}",
   "@deleteNamed": {
@@ -695,30 +696,7 @@
     }
   },
   "nothingChangedYet": "Rien de modifié pour l’instant",
-  "pinnedTitle": "Épinglées.",
-  "otherListsTitle": "Autres listes.",
-  "pinHint": "Épingle jusqu’à 4 listes pour les voir sur l’accueil.",
-  "homeFull": "L’accueil est plein. Retire une liste pour en épingler une autre.",
-  "pinNamed": "Épingler {name}",
-  "@pinNamed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "unpinNamed": "Désépingler {name}",
-  "@unpinNamed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "latestChanges": "Dernières modifs",
-  "pinnedOnHome": "Épinglée sur l’accueil",
-  "pinnedToHomeSub": "Visible sur ton accueil",
-  "onlyInAllLists": "Seulement dans « Toutes les listes »",
   "partnerSeesAndEdits": "{name} la voit et peut la modifier",
   "@partnerSeesAndEdits": {
     "placeholders": {
@@ -800,7 +778,7 @@
       }
     }
   },
-  "listDoneUnpin": "« {name} » est terminée. La désépingler ?",
+  "listDoneUnpin": "« {name} » est terminée. La retirer des favoris ?",
   "@listDoneUnpin": {
     "placeholders": {
       "name": {
@@ -808,7 +786,7 @@
       }
     }
   },
-  "unpin": "Désépingler",
+  "unpin": "Retirer",
   "partnerCreatedList": "{who} a créé la liste « {name} »",
   "@partnerCreatedList": {
     "placeholders": {
@@ -877,8 +855,6 @@
     }
   },
   "createdByYou": "Créée par toi",
-  "pinnedToHome": "Liste épinglée sur l’accueil",
-  "unpinnedFromHome": "Liste retirée de l’accueil",
   "partnerEditedList": "{who} a modifié la liste « {name} »",
   "@partnerEditedList": {
     "placeholders": {
@@ -938,7 +914,6 @@
   "memoBoth": "Nous deux",
   "memoRepeat": "Répéter",
   "memoNone": "Aucun",
-  "memoPick": "Choisir…",
   "memoRepeatNever": "Jamais",
   "memoRepeatDaily": "Chaque jour",
   "memoRepeatWeekly": "Chaque semaine",
@@ -979,5 +954,27 @@
     }
   },
   "memoSave": "Valider",
-  "newItem": "Nouvel élément"
+  "newItem": "Nouvel élément",
+  "addToFavorites": "Ajouter aux favoris",
+  "favoriteOnHome": "Affichée sur ton accueil",
+  "favoritePlacesLeft": "{count, plural, =0{Plus de place sur l’accueil} =1{1 place libre sur l’accueil} other{{count} places libres sur l’accueil}}",
+  "@favoritePlacesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoritesFull": "Favoris complets ({max}/{max})",
+  "@favoritesFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "otherDateOrTime": "Autre date ou heure",
+  "dateAndTimeTitle": "Date et heure.",
+  "hourWheel": "Heure",
+  "minuteWheel": "Minutes"
 }

@@ -18,6 +18,7 @@ abstract final class PnIcons {
   static const notifications = 'CommunicationBell';
   static const mail = 'CommunicationMail';
   static const pencil = 'EditPencil';
+  static const star = 'InterfaceStar';
   static const close = 'MenuCloseMD';
   static const logOut = 'InterfaceLogOut';
   static const trash = 'InterfaceTrashFull';

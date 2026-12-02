@@ -13,55 +13,47 @@ void main() {
       householdRepository: FakeHouseholdRepository(household: kDuo),
     );
 
-    test('splits pinned lists from the others', () {
-      final vm = build(FakeListRepository(lists: manyLists(5, pinned: 2)));
-
-      expect(vm.pinned.map((l) => l.id), ['l0', 'l1']);
-      expect(vm.others.map((l) => l.id), ['l2', 'l3', 'l4']);
-      expect(vm.homeFull, isFalse);
-    });
-
-    test('pins and unpins', () async {
-      final lists = FakeListRepository(lists: manyLists(3, pinned: 1));
+    test('rearranges the lists, and keeps that order', () async {
+      final lists = FakeListRepository(lists: manyLists(4, pinned: 2));
       final vm = build(lists);
 
-      await vm.setPinned(vm.others.first, true);
-      expect(vm.pinned.map((l) => l.id), ['l0', 'l1']);
-
-      await vm.setPinned(vm.pinned.first, false);
-      expect(vm.pinned.map((l) => l.id), ['l1']);
+      await vm.reorder(['l2', 'l0', 'l3', 'l1']);
+      expect(vm.lists.map((l) => l.id), ['l2', 'l0', 'l3', 'l1']);
+      // Favorites follow the same order on home.
+      expect(pinnedInOrder(lists.lists).map((l) => l.id), ['l0', 'l1']);
     });
 
-    test('rearranges the pinned lists, and keeps that order', () async {
-      final lists = FakeListRepository(lists: manyLists(5, pinned: 3));
+    test('a new list goes on top, the others keep their order', () async {
+      final lists = FakeListRepository(lists: manyLists(3));
       final vm = build(lists);
+      await vm.reorder(['l2', 'l0', 'l1']);
 
-      await vm.reorderPinned(2, 0);
-      expect(vm.pinned.map((l) => l.id), ['l2', 'l0', 'l1']);
-
-      await vm.reorderPinned(0, 2);
-      expect(vm.pinned.map((l) => l.id), ['l0', 'l1', 'l2']);
-      expect(pinnedInOrder(lists.lists).map((l) => l.id), ['l0', 'l1', 'l2'], reason: 'home shows the same order');
+      await lists.createList(const TaskList(id: '', name: 'Nouvelle'));
+      expect(vm.lists.map((l) => l.name), ['Nouvelle', 'List 2', 'List 0', 'List 1']);
     });
 
-    test('a list pinned after rearranging goes last', () async {
-      final vm = build(FakeListRepository(lists: manyLists(5, pinned: 3)));
-      await vm.reorderPinned(2, 0);
+    test('deletes a list and puts it back in its place', () async {
+      final vm = build(FakeListRepository(lists: manyLists(3)));
 
-      await vm.setPinned(vm.others.first, true);
-      expect(vm.pinned.map((l) => l.id), ['l2', 'l0', 'l1', 'l3']);
-    });
+      final deleted = await vm.delete(vm.lists[1]);
+      expect(vm.lists.map((l) => l.id), ['l0', 'l2']);
 
-    test('pins no more than home holds', () async {
-      final vm = build(FakeListRepository(lists: manyLists(6, pinned: maxPinnedLists)));
-      expect(vm.homeFull, isTrue);
-
-      await vm.setPinned(vm.others.first, true);
-      expect(vm.pinned, hasLength(maxPinnedLists));
+      await vm.restore(deleted!);
+      expect(vm.lists.map((l) => l.id), ['l0', 'l1', 'l2']);
     });
   });
 
-  test('a new list is not pinned: that is done from its menu', () async {
+  test('favorites rearranged on home swap places among themselves only', () {
+    final lists = [
+      const TaskList(id: 'a', name: 'A', pinned: true),
+      const TaskList(id: 'b', name: 'B'),
+      const TaskList(id: 'c', name: 'C', pinned: true),
+      const TaskList(id: 'd', name: 'D', pinned: true),
+    ];
+    expect(withFavoritesInOrder(lists, ['d', 'a', 'c']), ['d', 'b', 'a', 'c']);
+  });
+
+  test('a new list is not a favorite: that is done from its menu', () async {
     final lists = FakeListRepository(lists: manyLists(1, pinned: 1));
     final created = await lists.createList(const TaskList(id: '', name: 'Deux'));
     expect(lists.lists.firstWhere((l) => l.name == 'Deux').pinned, isFalse);

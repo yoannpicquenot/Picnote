@@ -2,20 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/household.dart';
 import '../../../domain/models/memo_task.dart';
+import '../../../domain/models/reminder.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/colors.dart';
 import '../../core/themes/theme.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/controls.dart';
-import '../../core/ui/date_fields.dart';
 import '../../core/ui/memo_parts.dart';
 import '../../core/ui/pn_icon.dart';
+import '../../core/ui/reminder_picker.dart';
 import '../../core/ui/sheet.dart';
 
 enum _For { me, partner, both }
-
-enum _Day { none, today, tomorrow, pick }
 
 /// "New task." or, with [initial], "Edit task.": what to do, for whom
 /// (hidden while alone), when it rings and how often, and who will get the
@@ -45,12 +44,15 @@ class _MemoSheetState extends State<MemoSheet> {
     _ => null,
   };
 
-  late DateTime? _date = widget.initial?.remindOn;
-  late int _hour = widget.initial?.remindHour ?? widget.defaultHour;
+  late Reminder? _reminder = switch (widget.initial) {
+    MemoTask(:final remindOn?, :final remindHour?, :final remindMinute) => Reminder.at(
+      remindOn,
+      remindHour,
+      remindMinute,
+    ),
+    _ => null,
+  };
   late MemoRepeat _repeat = widget.initial?.repeat ?? MemoRepeat.never;
-
-  /// The calendar shows after "Pick…", until a day is chosen.
-  bool _calendar = false;
 
   /// The row unfolded: reminder or repeat.
   String? _open;
@@ -59,16 +61,6 @@ class _MemoSheetState extends State<MemoSheet> {
   void dispose() {
     _title.dispose();
     super.dispose();
-  }
-
-  _Day get _day {
-    final d = _date;
-    if (d == null) return _Day.none;
-    return switch (daysFromToday(d)) {
-      0 => _Day.today,
-      1 => _Day.tomorrow,
-      _ => _Day.pick,
-    };
   }
 
   bool get _valid => _title.text.trim().isNotEmpty;
@@ -87,8 +79,9 @@ class _MemoSheetState extends State<MemoSheet> {
           _For.both || null => null,
         },
         forBoth: who == _For.both,
-        remindOn: () => _date == null ? null : dateOnly(_date!),
-        remindHour: () => _date == null ? null : _hour,
+        remindOn: () => _reminder == null ? null : dateOnly(_reminder!.date),
+        remindHour: () => _reminder?.hour,
+        remindMinute: _reminder?.minute ?? 0,
         repeat: _repeat,
       ),
     );
@@ -126,7 +119,7 @@ class _MemoSheetState extends State<MemoSheet> {
         if (_ringsFor(l10n) case final rings?)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(rings, style: PnText.meta.copyWith(fontSize: 13, height: 1.4)),
+            child: Text(rings, style: PnText.meta.copyWith(fontSize: 14, height: 1.4)),
           ),
       ],
     );
@@ -134,7 +127,7 @@ class _MemoSheetState extends State<MemoSheet> {
 
   /// Who the reminder will go to; nothing without a reminder.
   String? _ringsFor(AppLocalizations l10n) {
-    if (_date == null) return null;
+    if (_reminder == null) return null;
     final partner = widget.partner;
     if (partner == null) return l10n.memoRingsSolo;
     return switch (_for) {
@@ -145,49 +138,19 @@ class _MemoSheetState extends State<MemoSheet> {
   }
 
   Widget _settingsCard(BuildContext context, AppLocalizations l10n) {
-    _Chip chip(String label, bool on, VoidCallback onTap) => _Chip(label: label, selected: on, onTap: onTap);
-    final day = _day;
-    final picked = _date;
-    final reminder = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        _Fill(
-          children: [
-            chip(l10n.memoNone, day == _Day.none, () => setState(() => _date = null)),
-            chip(l10n.today, day == _Day.today, () => setState(() => _date = today())),
-            chip(l10n.tomorrow, day == _Day.tomorrow, () => setState(() => _date = inDays(1))),
-            chip(
-              day == _Day.pick && picked != null ? memoDayLabel(context, picked) : l10n.memoPick,
-              day == _Day.pick || _calendar,
-              () => setState(() => _calendar = !_calendar),
-            ),
-          ],
-        ),
-        if (_calendar)
-          MonthCalendar(
-            value: picked,
-            theme: memoTheme,
-            onChanged: (d) => setState(() => _date = d),
-            onDone: () => setState(() => _calendar = false),
-          ),
-        if (picked != null)
-          _Fill(
-            children: [
-              for (final h in memoHours) chip(memoHourLabel(context, h), _hour == h, () => setState(() => _hour = h)),
-            ],
-          ),
-      ],
+    final picked = _reminder;
+    final reminder = ReminderPicker(
+      value: picked,
+      defaultHour: widget.defaultHour,
+      onChanged: (r) => setState(() => _reminder = r),
     );
-    final repeat = _Fill(
+    final repeat = ChipFill(
       children: [
         for (final r in MemoRepeat.values)
-          chip(memoRepeatLabel(l10n, r), _repeat == r, () => setState(() => _repeat = r)),
+          PeachChip(label: memoRepeatLabel(l10n, r), selected: _repeat == r, onTap: () => setState(() => _repeat = r)),
       ],
     );
-    final when = picked == null
-        ? l10n.memoNone
-        : l10n.reminderAt(memoDayLabel(context, picked), memoHourLabel(context, _hour));
+    final when = picked == null ? l10n.memoNone : reminderWhenLabel(context, picked);
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -266,7 +229,7 @@ class _Unfolding extends StatelessWidget {
                     const SizedBox(width: 12),
                     Text(
                       title,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: PnColors.ink),
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: PnColors.ink),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -277,7 +240,7 @@ class _Unfolding extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14, color: PnColors.terraDark),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 12),
                     AnimatedRotation(
                       turns: open ? -0.25 : 0.25,
                       duration: const Duration(milliseconds: 200),
@@ -294,123 +257,10 @@ class _Unfolding extends StatelessWidget {
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
           child: open
-              ? Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 14), child: child)
+              ? Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 16), child: child)
               : const SizedBox(width: double.infinity),
         ),
       ],
-    );
-  }
-}
-
-/// Chips at their own width, packed in rows, each row's leftover width
-/// shared equally between its chips (as CSS `flex: 1 1 auto` would). A
-/// chip never breaks over two lines.
-class _Fill extends StatelessWidget {
-  const _Fill({required this.children});
-
-  final List<_Chip> children;
-
-  static const _gap = 8.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final widths = [for (final chip in children) chip.naturalWidth(context)];
-        final rows = <List<int>>[];
-        var used = 0.0;
-        for (final (i, w) in widths.indexed) {
-          if (rows.isEmpty || used + _gap + w > c.maxWidth) {
-            rows.add([i]);
-            used = w;
-          } else {
-            rows.last.add(i);
-            used += _gap + w;
-          }
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (r, row) in rows.indexed) ...[
-              if (r > 0) const SizedBox(height: _gap),
-              Builder(
-                builder: (context) {
-                  final natural = row.fold<double>(0, (sum, i) => sum + widths[i]) + _gap * (row.length - 1);
-                  final share = ((c.maxWidth - natural) / row.length).clamp(0.0, double.infinity);
-                  return Row(
-                    children: [
-                      for (final (k, i) in row.indexed) ...[
-                        if (k > 0) const SizedBox(width: _gap),
-                        // The last one takes what is left, rounding included.
-                        if (k == row.length - 1)
-                          Expanded(child: children[i])
-                        else
-                          SizedBox(width: widths[i] + share, child: children[i]),
-                      ],
-                    ],
-                  );
-                },
-              ),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// A 44 px chip: night when chosen, peach otherwise.
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  static const _padding = 10.0;
-
-  static final _style = PnText.pill.copyWith(fontSize: 14);
-
-  /// Its width before any share of the row's leftover.
-  double naturalWidth(BuildContext context) {
-    final text = TextPainter(
-      // With the app's font, as drawn.
-      text: TextSpan(text: label, style: DefaultTextStyle.of(context).style.merge(_style)),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = text.width + 2 * _padding + 1;
-    text.dispose();
-    return width < 44 ? 44 : width;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: Pressable(
-        onTap: onTap,
-        scale: 0.96,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          height: 44,
-          constraints: const BoxConstraints(minWidth: 44),
-          padding: const EdgeInsets.symmetric(horizontal: _padding),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? PnColors.night : PnColors.peach,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            style: _style.copyWith(color: selected ? PnColors.peach : PnColors.terraDark),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -448,7 +298,7 @@ class _Segmented<T> extends StatelessWidget {
                       duration: const Duration(milliseconds: 160),
                       height: 44,
                       alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
                         color: v == value ? PnColors.snow : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),

@@ -6,6 +6,7 @@ import '../../../utils/dates.dart';
 import '../themes/colors.dart';
 import 'buttons.dart';
 import 'date_fields.dart';
+import 'reminder_picker.dart';
 import 'sheet.dart';
 
 /// One setting of an open list or note at a time, each in its own small
@@ -35,7 +36,7 @@ class _DaySheetState extends State<DaySheet> {
         children: [
           PnButton(label: l10n.save, onPressed: () => Navigator.pop<(DateTime?,)>(context, (_day,))),
           if (widget.initial != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             PnButton(
               label: l10n.removeDeadline,
               kind: PnButtonKind.tertiary,
@@ -58,8 +59,38 @@ class _DaySheetState extends State<DaySheet> {
   }
 }
 
-/// A list's or note's reminder. Pops `(reminder,)`, with null meaning
-/// "remove".
+/// A list's reminder, as in the Pense-bête: the day (None, Today,
+/// Tomorrow), the hour, or "Other date or time". Pops `(reminder,)`, with
+/// null for none.
+class ListReminderSheet extends StatefulWidget {
+  const ListReminderSheet({super.key, required this.initial, required this.defaultHour, this.partnerName});
+
+  final Reminder? initial;
+  final int defaultHour;
+
+  /// Set when the list is shared: both get notified.
+  final String? partnerName;
+
+  @override
+  State<ListReminderSheet> createState() => _ListReminderSheetState();
+}
+
+class _ListReminderSheetState extends State<ListReminderSheet> {
+  late Reminder? _r = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PnSheet(
+      title: l10n.reminderTitle,
+      subtitle: widget.partnerName != null ? l10n.reminderBothNotified(widget.partnerName!) : l10n.reminderOnlyYou,
+      footer: PnButton(label: l10n.save, onPressed: () => Navigator.pop<(Reminder?,)>(context, (_r,))),
+      children: [ReminderPicker(value: _r, defaultHour: widget.defaultHour, onChanged: (r) => setState(() => _r = r))],
+    );
+  }
+}
+
+/// A note's reminder. Pops `(reminder,)`, with null meaning "remove".
 class ReminderSheet extends StatefulWidget {
   const ReminderSheet({
     super.key,
@@ -97,7 +128,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
         children: [
           PnButton(label: l10n.save, onPressed: () => Navigator.pop<(Reminder?,)>(context, (_r,))),
           if (widget.initial != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             PnButton(
               label: l10n.removeReminder,
               kind: PnButtonKind.tertiary,

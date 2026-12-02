@@ -9,8 +9,8 @@ enum MemoRepeat { never, daily, weekly, monthly }
 ///
 /// It is for one member ([forId]), for both ([forBoth]), or for no one in
 /// particular (both null/false, which concerns everyone). The reminder is
-/// a day and an hour on the phone's clock ([remindOn] at [remindHour]),
-/// both null when there is none.
+/// a day and a time on the phone's clock ([remindOn] at [remindHour]:
+/// [remindMinute]), the day and hour null when there is none.
 class MemoTask {
   const MemoTask({
     required this.id,
@@ -19,6 +19,7 @@ class MemoTask {
     this.forBoth = false,
     this.remindOn,
     this.remindHour,
+    this.remindMinute = 0,
     this.repeat = MemoRepeat.never,
     this.done = false,
     this.doneAt,
@@ -31,6 +32,7 @@ class MemoTask {
   final bool forBoth;
   final DateTime? remindOn;
   final int? remindHour;
+  final int remindMinute;
   final MemoRepeat repeat;
   final bool done;
   final DateTime? doneAt;
@@ -57,6 +59,7 @@ class MemoTask {
     bool? forBoth,
     DateTime? Function()? remindOn,
     int? Function()? remindHour,
+    int? remindMinute,
     MemoRepeat? repeat,
     bool? done,
   }) {
@@ -68,6 +71,7 @@ class MemoTask {
       forBoth: forBoth ?? this.forBoth,
       remindOn: remindOn != null ? remindOn() : this.remindOn,
       remindHour: remindHour != null ? remindHour() : this.remindHour,
+      remindMinute: remindMinute ?? this.remindMinute,
       repeat: repeat ?? this.repeat,
       done: checked,
       doneAt: !checked
@@ -79,9 +83,6 @@ class MemoTask {
     );
   }
 }
-
-/// The hours a reminder can ring at.
-const memoHours = [8, 9, 12, 18, 20];
 
 /// What is left to do: in all, for [meId], and for [partnerId]. A task for
 /// both counts for each of them.

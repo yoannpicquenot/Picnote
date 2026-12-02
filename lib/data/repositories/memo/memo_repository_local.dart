@@ -32,6 +32,7 @@ class MemoRepositoryLocal extends MemoRepository {
       forBoth: draft.forBoth,
       remindOn: draft.remindOn,
       remindHour: draft.remindHour,
+      remindMinute: draft.remindMinute,
       repeat: draft.repeat,
       authorId: authorId,
     );

@@ -152,7 +152,9 @@ class _DateFieldState extends State<DateField> {
   }
 }
 
-/// Month grid; past days are disabled. "Done" closes it.
+/// Month grid; past days are disabled. "Done" closes it. Days are 40 px
+/// tall, 4 px apart; the chosen one is filled with [theme]'s ink, today is
+/// ringed with its tint.
 class MonthCalendar extends StatefulWidget {
   const MonthCalendar({super.key, required this.value, required this.theme, required this.onChanged, this.onDone});
 
@@ -166,6 +168,9 @@ class MonthCalendar extends StatefulWidget {
 }
 
 class _MonthCalendarState extends State<MonthCalendar> {
+  /// Between two days, across and down.
+  static const _gap = 4.0;
+
   late DateTime _month = DateTime((widget.value ?? today()).year, (widget.value ?? today()).month);
 
   void _go(int delta) => setState(() => _month = DateTime(_month.year, _month.month + delta));
@@ -193,6 +198,35 @@ class _MonthCalendarState extends State<MonthCalendar> {
       ),
     );
 
+    Widget day(int day) {
+      if (day < 1 || day > days) return const SizedBox(height: 40);
+      final date = DateTime(_month.year, _month.month, day);
+      final past = date.isBefore(now);
+      final selected = value != null && dateOnly(value) == date;
+      final isToday = date == now;
+      return GestureDetector(
+        onTap: past ? null : () => widget.onChanged(date),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? t.fg : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            border: isToday && !selected ? Border.all(color: t.bg, width: 2) : null,
+          ),
+          child: Text(
+            '$day',
+            style: TextStyle(
+              fontWeight: selected || isToday ? FontWeight.w600 : FontWeight.w500,
+              fontSize: 14,
+              color: selected ? t.bg : (past ? PnColors.line : PnColors.ink),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -207,7 +241,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
               nav(-1, isCurrent),
               Text(
                 toBeginningOfSentenceCase(title),
-                style: TextStyle(fontFamily: PnFonts.display, fontWeight: FontWeight.w600, fontSize: 17, color: t.fg),
+                style: TextStyle(fontFamily: PnFonts.display, fontWeight: FontWeight.w600, fontSize: 18, color: t.fg),
               ),
               nav(1, false),
             ],
@@ -215,56 +249,29 @@ class _MonthCalendarState extends State<MonthCalendar> {
           const SizedBox(height: 8),
           Row(
             children: [
-              for (final d in weekdays)
+              for (final (i, d) in weekdays.indexed) ...[
+                if (i > 0) const SizedBox(width: _gap),
                 Expanded(
-                  child: Center(
-                    child: Text(d.toUpperCase(), style: PnText.tiny.copyWith(color: PnColors.muted)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(d.toUpperCase(), textAlign: TextAlign.center, style: PnText.label),
                   ),
                 ),
+              ],
             ],
           ),
-          const SizedBox(height: 4),
-          GridView.count(
-            crossAxisCount: 7,
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 2,
-            crossAxisSpacing: 2,
-            childAspectRatio: 1.05,
-            children: [
-              for (var i = 0; i < offset; i++) const SizedBox.shrink(),
-              for (var day = 1; day <= days; day++)
-                Builder(
-                  builder: (context) {
-                    final date = DateTime(_month.year, _month.month, day);
-                    final past = date.isBefore(now);
-                    final selected = value != null && dateOnly(value) == date;
-                    final isToday = date == now;
-                    return GestureDetector(
-                      onTap: past ? null : () => widget.onChanged(date),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: selected ? t.fg : Colors.transparent,
-                          borderRadius: BorderRadius.circular(14),
-                          border: isToday && !selected ? Border.all(color: t.bg, width: 2) : null,
-                        ),
-                        child: Text(
-                          '$day',
-                          style: TextStyle(
-                            fontWeight: selected || isToday ? FontWeight.w600 : FontWeight.w500,
-                            fontSize: 14,
-                            color: selected ? t.bg : (past ? PnColors.line : PnColors.ink),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-            ],
-          ),
+          const SizedBox(height: 8),
+          for (var week = 0; week * 7 < offset + days; week++) ...[
+            if (week > 0) const SizedBox(height: _gap),
+            Row(
+              children: [
+                for (var i = 0; i < 7; i++) ...[
+                  if (i > 0) const SizedBox(width: _gap),
+                  Expanded(child: day(week * 7 + i - offset + 1)),
+                ],
+              ],
+            ),
+          ],
           if (widget.onDone != null) ...[
             const SizedBox(height: 4),
             Row(

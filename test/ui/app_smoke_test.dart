@@ -91,7 +91,6 @@ void main() {
         Routes.list('c'),
         Routes.list('b'),
         Routes.lists,
-        Routes.editLists(returnTo: 'b'),
         Routes.memos,
         Routes.notes,
         Routes.note('ca'),
@@ -154,24 +153,46 @@ void main() {
     expect(find.text('Réglages.'), findsOneWidget);
   });
 
-  testWidgets('all lists: pinned ones show on home, home holds 4', (tester) async {
+  testWidgets('Lists: a card per list; favorites come from a list\'s menu, 4 at most, and show on home', (
+    tester,
+  ) async {
     final router = await pumpApp(tester, const Size(390, 844));
     router.go(Routes.lists);
     await settle(tester);
-    expect(find.text('Épinglées.'), findsOneWidget);
-    expect(find.text('4/4'), findsOneWidget);
-    expect(find.text('Autres listes.'), findsOneWidget);
+    expect(find.text('Listes.'), findsOneWidget);
+    expect(find.text('Nouvelle liste'), findsOneWidget);
+    expect(find.text('Modifier'), findsNothing, reason: 'favorites are set from a list\'s menu');
 
-    await tester.tap(find.text('Modifier'));
+    // Home is full: the switch is greyed on a list that is not a favorite.
+    router.go(Routes.list('b'));
     await settle(tester);
-    expect(find.text('L’accueil est plein. Retire une liste pour en épingler une autre.'), findsOneWidget);
+    await tester.tap(labeled('Options de la liste'));
+    await settle(tester);
+    expect(find.text('Favoris complets (4/4)'), findsOneWidget);
+    await tester.tap(find.text('Ajouter aux favoris'));
+    await settle(tester);
+    expect(find.text('Favoris complets (4/4)'), findsOneWidget, reason: 'nothing happens');
+    Navigator.of(tester.element(find.text('Ajouter aux favoris'))).pop();
+    await settle(tester);
 
-    await tester.tap(labeled('Désépingler Courses'));
+    // Courses leaves the favorites, Livres takes its place.
+    router.go(Routes.list('c'));
     await settle(tester);
-    expect(find.text('3/4'), findsOneWidget);
-    await tester.tap(labeled('Épingler Livres'));
+    await tester.tap(labeled('Options de la liste'));
     await settle(tester);
-    expect(find.text('4/4'), findsOneWidget);
+    await tester.tap(find.text('Ajouter aux favoris'));
+    await settle(tester);
+    Navigator.of(tester.element(find.text('Ajouter aux favoris'))).pop();
+    await settle(tester);
+    router.go(Routes.list('b'));
+    await settle(tester);
+    await tester.tap(labeled('Options de la liste'));
+    await settle(tester);
+    expect(find.text('1 place libre sur l’accueil'), findsOneWidget);
+    await tester.tap(find.text('Ajouter aux favoris'));
+    await settle(tester);
+    Navigator.of(tester.element(find.text('Ajouter aux favoris'))).pop();
+    await settle(tester);
 
     router.go(Routes.home);
     await settle(tester);
@@ -179,7 +200,7 @@ void main() {
     expect(find.text('Courses.'), findsNothing);
   });
 
-  testWidgets('a pinned list just done offers to unpin it', (tester) async {
+  testWidgets('a favorite just done offers to take it out of the favorites', (tester) async {
     final router = await pumpApp(tester, const Size(390, 844));
     router.go(Routes.list('d'));
     await settle(tester);
@@ -193,9 +214,9 @@ void main() {
       );
       await settle(tester);
     }
-    expect(find.text('« Dîner » est terminée. La désépingler ?'), findsOneWidget);
+    expect(find.text('« Dîner » est terminée. La retirer des favoris ?'), findsOneWidget);
 
-    await tester.tap(find.text('Désépingler'));
+    await tester.tap(find.text('Retirer'));
     await settle(tester);
     router.go(Routes.home);
     await settle(tester);
@@ -349,9 +370,13 @@ void main() {
     await tester.tap(find.text('Pas de rappel'));
     await settle(tester);
     expect(find.text('Toi et Yoann recevez une notification.'), findsOneWidget);
+    await tester.tap(find.text('Demain'));
+    await settle(tester);
+    await tester.tap(find.text('18 h'));
+    await settle(tester);
     await tester.tap(find.text('Enregistrer'));
     await settle(tester);
-    expect(find.text('Pas de rappel'), findsNothing);
+    expect(find.text('Demain à 18 h'), findsOneWidget);
 
     // The icon tile opens the color + icon popover; a pick saves at once.
     await tester.tap(
@@ -727,40 +752,58 @@ void main() {
     await settle(tester);
     expect(order(), ['Maison', 'Dîner', 'Lisbonne', 'Courses']);
 
-    // Still arranging: a tap on a card stops, rather than opening it.
-    await tester.tap(find.text('Maison.'));
-    await settle(tester);
-    expect(find.byType(ListScreen), findsNothing);
+    // Let go, the cards stop wiggling: a tap opens one right away.
     await tester.tap(find.text('Maison.'));
     await settle(tester);
     expect(find.byType(ListScreen), findsOneWidget);
   });
 
-  testWidgets('all lists, editing: pinned lists move by their dots or a long press', (tester) async {
+  testWidgets('Lists: a long press moves a card, and the wiggle stops once it is let go', (tester) async {
+    final router = await pumpApp(tester, const Size(390, 844), animations: true);
+    router.go(Routes.lists);
+    await settle(tester);
+    final repo = tester.element(find.byType(AllListsScreen)).read<ListRepository>();
+    List<String> names() => repo.lists.map((l) => l.name).take(4).toList();
+    expect(names(), ['Courses', 'Maison', 'Dîner', 'Lisbonne']);
+    bool wiggling() => tester
+        .widgetList<Transform>(find.descendant(of: find.byType(AllListsScreen), matching: find.byType(Transform)))
+        .any((t) => t.transform.getRotation().entry(0, 1).abs() > 1e-6);
+
+    // Courses, held, then dropped two cards lower.
+    final g = await tester.startGesture(tester.getCenter(find.text('Courses')));
+    await tester.pump(const Duration(milliseconds: 600));
+    for (var i = 0; i < 8; i++) {
+      await g.moveBy(const Offset(0, 20));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(wiggling(), isTrue, reason: 'the others wiggle while one is held');
+    await g.up();
+    await settle(tester);
+    expect(names(), ['Maison', 'Dîner', 'Courses', 'Lisbonne']);
+    expect(wiggling(), isFalse);
+    // Home shows the favorites in that order.
+    expect(pinnedInOrder(repo.lists).map((l) => l.name), ['Maison', 'Dîner', 'Courses', 'Lisbonne']);
+  });
+
+  testWidgets('Lists: a swipe to the left uncovers "Delete"; only a tap on it deletes, with undo', (tester) async {
     final router = await pumpApp(tester, const Size(390, 844));
     router.go(Routes.lists);
     await settle(tester);
-    await tester.tap(find.text('Modifier'));
-    await settle(tester);
     final repo = tester.element(find.byType(AllListsScreen)).read<ListRepository>();
-    List<String> order() => pinnedInOrder(repo.lists).map((l) => l.name).toList();
-    Future<void> dragFrom(Offset start, {Duration hold = Duration.zero}) async {
-      final g = await tester.startGesture(start);
-      await tester.pump(hold);
-      for (var i = 0; i < 10; i++) {
-        await g.moveBy(const Offset(0, 20));
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      await g.up();
-      await settle(tester);
-    }
+    final before = repo.lists.length;
 
-    // Near the dots, not right on them.
-    await dragFrom(tester.getCenter(find.byType(Grip).first) + const Offset(-12, 14));
-    expect(order(), ['Maison', 'Dîner', 'Lisbonne', 'Courses']);
+    await tester.drag(find.text('Livres'), const Offset(-150, 0));
+    await settle(tester);
+    expect(router.state.uri.path, Routes.lists, reason: 'the card took the swipe, not the tabs');
+    expect(repo.lists, hasLength(before), reason: 'letting go deletes nothing');
+    await tester.tap(find.text('Supprimer'));
+    await settle(tester);
+    expect(repo.lists, hasLength(before - 1));
+    expect(find.text('« Livres » supprimée'), findsOneWidget);
 
-    await dragFrom(tester.getCenter(find.text('Maison')), hold: const Duration(milliseconds: 600));
-    expect(order(), ['Dîner', 'Lisbonne', 'Courses', 'Maison']);
+    await tester.tap(find.text('Annuler'));
+    await settle(tester);
+    expect(repo.lists, hasLength(before));
   });
 
   testWidgets('checkboxes keep their size and stand by the first line', (tester) async {
@@ -803,6 +846,10 @@ void main() {
     final router = await pumpApp(tester, const Size(390, 844));
     final repo = tester.element(find.byType(HomeScreen)).read<ListRepository>();
     final before = repo.tasks.length;
+    // Scrolled into view, clear of the bottom bar.
+    await tester.ensureVisible(find.text('Tomates'));
+    await tester.drag(find.byType(HomeScreen), const Offset(0, -200));
+    await settle(tester);
     await tester.fling(find.text('Tomates'), const Offset(-300, 0), 1000);
     await settle(tester);
     expect(router.state.uri.path, Routes.lists);
@@ -836,8 +883,8 @@ void main() {
     await tester.pump();
     expect(find.text('PICNOTE.'), findsOneWidget, reason: 'one header, shared by the pages');
     expect(tester.getTopLeft(find.text('PICNOTE.')), headerTop, reason: 'the header stays in place');
-    expect(find.text('Épinglées.'), findsOneWidget);
-    expect(tester.getTopLeft(find.text('Épinglées.')).dx, lessThan(390));
+    expect(find.text('Listes.'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Listes.')).dx, lessThan(390));
     // The blocks trail the title: Today, leaving, is further to the left.
     expect(tester.getTopLeft(find.text('Aujourd’hui.')).dx, lessThan(tester.getTopLeft(find.text('Salut Mel,')).dx));
     // The tabs follow the finger: Home fading, Lists not yet selected.
@@ -848,7 +895,7 @@ void main() {
     await drag.up();
     await settle(tester);
     expect(router.state.uri.path, Routes.home);
-    expect(find.text('Épinglées.'), findsNothing);
+    expect(find.text('Listes.'), findsNothing);
 
     for (final to in [Routes.lists, Routes.notes]) {
       await tester.fling(find.text('PICNOTE.'), const Offset(-300, 0), 1000);
@@ -1004,23 +1051,6 @@ void main() {
     expect(find.text('Ou tape / pour d’autres blocs.'), findsNothing);
     final editor = tester.state<NoteEditorState>(find.byType(NoteEditor));
     expect(editor.isList(NoteBlockType.todo), isTrue);
-  });
-
-  testWidgets('home full: pinning a list goes to all lists to make room, then back to the list', (tester) async {
-    final router = await pumpApp(tester, const Size(390, 844));
-    router.go(Routes.list('b'));
-    await settle(tester);
-    await tester.tap(labeled('Options de la liste'));
-    await settle(tester);
-    await tester.tap(find.text('Épinglée sur l’accueil'));
-    await settle(tester);
-    expect(find.byType(AllListsScreen), findsOneWidget);
-    expect(find.text('OK'), findsOneWidget, reason: 'in edit mode');
-
-    await tester.tap(find.text('OK'));
-    await settle(tester);
-    expect(find.byType(AllListsScreen), findsNothing);
-    expect(find.byType(ListScreen), findsOneWidget);
   });
 
   testWidgets('Android back on home stays there', (tester) async {

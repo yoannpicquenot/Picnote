@@ -127,14 +127,13 @@ class ListViewModel extends ChangeNotifier {
     return _listRepository.reorderOpenTasks(listId, ids);
   }
 
-  /// Home shows [maxPinnedLists] lists at most.
-  bool get homeFull => _listRepository.lists.where((l) => l.pinned).length >= maxPinnedLists;
+  /// Places left for favorites on home, [maxPinnedLists] at most.
+  int get freeFavorites => maxPinnedLists - _listRepository.lists.where((l) => l.pinned).length;
 
   Future<void> setPinned(bool pinned) async {
     final l = list;
     if (l == null) return;
-    final order = pinned ? nextPinOrder(_listRepository.lists) : null;
-    await _listRepository.updateList(l.copyWith(pinned: pinned, pinOrder: () => order));
+    await _listRepository.updateList(l.copyWith(pinned: pinned));
   }
 
   Future<void> toggleShared() async {

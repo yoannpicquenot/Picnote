@@ -501,6 +501,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tabNotes => 'Notes';
 
   @override
+  String get listsTabTitle => 'Listes.';
+
+  @override
+  String get notesTabTitle => 'Notes.';
+
+  @override
   String get newNote => 'Nouvelle note';
 
   @override
@@ -658,9 +664,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get personalListOnlyYou => 'Liste perso, visible par toi uniquement';
-
-  @override
-  String get allListsTitle => 'Toutes les listes.';
 
   @override
   String get noListsYet => 'Aucune liste pour l’instant.';
@@ -1113,39 +1116,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nothingChangedYet => 'Rien de modifié pour l’instant';
 
   @override
-  String get pinnedTitle => 'Épinglées.';
-
-  @override
-  String get otherListsTitle => 'Autres listes.';
-
-  @override
-  String get pinHint => 'Épingle jusqu’à 4 listes pour les voir sur l’accueil.';
-
-  @override
-  String get homeFull =>
-      'L’accueil est plein. Retire une liste pour en épingler une autre.';
-
-  @override
-  String pinNamed(String name) {
-    return 'Épingler $name';
-  }
-
-  @override
-  String unpinNamed(String name) {
-    return 'Désépingler $name';
-  }
-
-  @override
   String get latestChanges => 'Dernières modifs';
-
-  @override
-  String get pinnedOnHome => 'Épinglée sur l’accueil';
-
-  @override
-  String get pinnedToHomeSub => 'Visible sur ton accueil';
-
-  @override
-  String get onlyInAllLists => 'Seulement dans « Toutes les listes »';
 
   @override
   String partnerSeesAndEdits(String name) {
@@ -1236,11 +1207,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String listDoneUnpin(String name) {
-    return '« $name » est terminée. La désépingler ?';
+    return '« $name » est terminée. La retirer des favoris ?';
   }
 
   @override
-  String get unpin => 'Désépingler';
+  String get unpin => 'Retirer';
 
   @override
   String partnerCreatedList(String who, String name) {
@@ -1324,12 +1295,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createdByYou => 'Créée par toi';
 
   @override
-  String get pinnedToHome => 'Liste épinglée sur l’accueil';
-
-  @override
-  String get unpinnedFromHome => 'Liste retirée de l’accueil';
-
-  @override
   String partnerEditedList(String who, String name) {
     return '$who a modifié la liste « $name »';
   }
@@ -1395,9 +1360,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get memoNone => 'Aucun';
 
   @override
-  String get memoPick => 'Choisir…';
-
-  @override
   String get memoRepeatNever => 'Jamais';
 
   @override
@@ -1443,4 +1405,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newItem => 'Nouvel élément';
+
+  @override
+  String get addToFavorites => 'Ajouter aux favoris';
+
+  @override
+  String get favoriteOnHome => 'Affichée sur ton accueil';
+
+  @override
+  String favoritePlacesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places libres sur l’accueil',
+      one: '1 place libre sur l’accueil',
+      zero: 'Plus de place sur l’accueil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoritesFull(int max) {
+    return 'Favoris complets ($max/$max)';
+  }
+
+  @override
+  String get otherDateOrTime => 'Autre date ou heure';
+
+  @override
+  String get dateAndTimeTitle => 'Date et heure.';
+
+  @override
+  String get hourWheel => 'Heure';
+
+  @override
+  String get minuteWheel => 'Minutes';
 }

@@ -11,8 +11,8 @@ import '../../core/ui/layout.dart';
 typedef PinnedCardBuilder = Widget Function(TaskList list, int index, VoidCallback onTap, {bool rise});
 
 /// Home's pinned lists, two by two. A long press on a card makes them all
-/// wiggle: the card under the finger, then any other, can be dragged to
-/// another place in the grid, the others making room. A tap anywhere stops.
+/// wiggle: the card under the finger can be dragged to another place in
+/// the grid, the others making room. Letting go stops the wiggle.
 class PinnedGrid extends StatefulWidget {
   const PinnedGrid({
     super.key,
@@ -64,6 +64,7 @@ class _PinnedGridState extends State<PinnedGrid> with SingleTickerProviderStateM
   }
 
   void _stop() {
+    if (!_arranging) return;
     _wiggle.stop();
     _wiggle.value = 0;
     setState(() => _arranging = false);
@@ -78,23 +79,23 @@ class _PinnedGridState extends State<PinnedGrid> with SingleTickerProviderStateM
     setState(() => order.insert(index, order.removeAt(from)));
   }
 
+  /// The card is let go: the order is saved and the cards stop wiggling.
   void _drop() {
     final order = _order;
-    if (order == null) return;
-    final before = [for (final l in widget.lists) l.id];
-    // Saved first: the lists come back in their new order, with no jump.
-    if (order.join() != before.join()) widget.onReorder(order);
-    setState(() => _order = null);
+    if (order != null) {
+      final before = [for (final l in widget.lists) l.id];
+      // Saved first: the lists come back in their new order, with no jump.
+      if (order.join() != before.join()) widget.onReorder(order);
+      setState(() => _order = null);
+    }
+    _stop();
   }
 
   @override
   Widget build(BuildContext context) {
     final byId = {for (final l in widget.lists) l.id: l};
     final shown = [for (final id in _ids) ?byId[id]];
-    return TapRegion(
-      onTapOutside: _arranging ? (_) => _stop() : null,
-      child: PairedGrid(children: [for (final (i, list) in shown.indexed) _slot(list, i)]),
-    );
+    return PairedGrid(spacing: 16, children: [for (final (i, list) in shown.indexed) _slot(list, i)]);
   }
 
   Widget _slot(TaskList list, int index) {
@@ -109,8 +110,7 @@ class _PinnedGridState extends State<PinnedGrid> with SingleTickerProviderStateM
         },
         builder: (context, _, _) => LongPressDraggable<String>(
           data: list.id,
-          // Once arranging, a short press is enough to pick a card up.
-          delay: _arranging ? const Duration(milliseconds: 150) : kLongPressTimeout,
+          delay: kLongPressTimeout,
           hapticFeedbackOnStart: true,
           onDragStarted: () {
             _liftedSize = key.currentContext?.size;

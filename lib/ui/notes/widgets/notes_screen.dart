@@ -22,8 +22,8 @@ import '../../core/ui/tab_stagger.dart';
 import '../view_models/notes_viewmodel.dart';
 import 'first_note_card.dart';
 
-/// The Notes tab: "+ New note" at the top, then the notes two by two, or
-/// a card to create the first one.
+/// The Notes tab: "Notes." and "+ New note" at the top, then the notes two
+/// by two, or a card to create the first one.
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key, required this.viewModel, this.onCreateNote});
 
@@ -50,20 +50,27 @@ class _NotesScreenState extends State<NotesScreen> {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Gap(
-                  gap: 20,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const HomeHeaderGap(),
                     if (vm.notes.isEmpty)
-                      TabStagger(depth: 1, child: RiseIn(child: FirstNoteCard(onCreate: widget.onCreateNote)))
-                    else ...[
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: NewPill(label: l10n.newNote, onTap: widget.onCreateNote),
+                      TabStagger(
+                        depth: 1,
+                        child: RiseIn(child: FirstNoteCard(onCreate: widget.onCreateNote)),
+                      )
+                    else
+                      Gap(
+                        gap: tabTitleGap,
+                        children: [
+                          TabTitle(
+                            title: l10n.notesTabTitle,
+                            action: NewPill(label: l10n.newNote, onTap: widget.onCreateNote),
+                          ),
+                          // While swiping, the notes trail the title.
+                          TabStagger(depth: 1, child: _grid(context, vm)),
+                        ],
                       ),
-                      // While swiping, the notes trail the button.
-                      TabStagger(depth: 1, child: _grid(context, vm)),
-                    ],
                   ],
                 ),
               ],
@@ -78,6 +85,7 @@ class _NotesScreenState extends State<NotesScreen> {
     final notes = vm.notes;
     // An odd count gives the first card the full width.
     return PairedGrid(
+      spacing: 12,
       firstWide: notes.length.isOdd,
       children: [
         for (final (i, n) in notes.indexed)

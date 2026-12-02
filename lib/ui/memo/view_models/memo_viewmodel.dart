@@ -6,6 +6,7 @@ import '../../../data/repositories/memo/memo_repository.dart';
 import '../../../data/repositories/settings/settings_repository.dart';
 import '../../../domain/models/household.dart';
 import '../../../domain/models/memo_task.dart';
+import '../../../domain/models/reminder.dart';
 import '../../../utils/result.dart';
 
 /// The household's Pense-bête: the tasks still to do, then those done.
@@ -41,10 +42,10 @@ class MemoViewModel extends ChangeNotifier {
   List<MemoTask> get done => _memoRepository.tasks.where((t) => t.done).toList();
 
   /// The hour a new reminder starts at: the one chosen in the
-  /// notification settings, when it is one of [memoHours].
+  /// notification settings, when it is one of [reminderHours].
   int get defaultHour {
     final hour = int.tryParse(_settingsRepository.notifications.defaultTime.split(':').first);
-    return memoHours.contains(hour) ? hour! : 9;
+    return reminderHours.contains(hour) ? hour! : 9;
   }
 
   Future<void> add(MemoTask draft) => _memoRepository.addTask(draft, authorId: meId);

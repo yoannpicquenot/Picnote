@@ -49,7 +49,7 @@ TaskList listFromRow(Row r) => TaskList(
   icon: ListIcon.values.asNameMap()[r['icon']] ?? ListIcon.heart,
   isShared: r['is_shared'] as bool,
   pinned: r['pinned'] as bool? ?? false,
-  pinOrder: r['pin_order'] as int?,
+  position: (r['position'] as num?)?.toDouble(),
   day: _date(r['day']),
   reminder: _reminder(r),
   ownerId: r['owner_id'] as String?,
@@ -66,7 +66,7 @@ Row listToRow(TaskList l) => {
   'icon': l.icon.name,
   'is_shared': l.isShared,
   'pinned': l.pinned,
-  'pin_order': l.pinOrder,
+  'position': l.position,
   'day': _dateString(l.day),
   ..._reminderRow(l.reminder),
 };
@@ -171,6 +171,7 @@ MemoTask memoFromRow(Row r) => MemoTask(
   forBoth: r['for_both'] as bool,
   remindOn: _date(r['remind_on']),
   remindHour: r['remind_hour'] as int?,
+  remindMinute: r['remind_minute'] as int? ?? 0,
   repeat: MemoRepeat.values.asNameMap()[r['repeat']] ?? MemoRepeat.never,
   done: r['done'] as bool,
   doneAt: switch (r['done_at']) {
@@ -188,6 +189,7 @@ Row memoToRow(MemoTask t, {required double position}) => {
   'for_both': t.forBoth,
   'remind_on': _dateString(t.remindOn),
   'remind_hour': t.remindHour,
+  'remind_minute': t.remindMinute,
   'repeat': t.repeat.name,
   'done': t.done,
   'done_at': t.doneAt?.toUtc().toIso8601String(),

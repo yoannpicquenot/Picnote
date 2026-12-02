@@ -47,7 +47,12 @@ class ListRepositorySupabase extends ListRepository with SyncedRepository {
   @override
   Future<void Function()> fetch() async {
     final (listRows, taskRows) = await (
-      client.from('lists').select().order('created_at', ascending: false),
+      // As arranged on the Lists page; never arranged, the newest first.
+      client
+          .from('lists')
+          .select()
+          .order('position', ascending: true, nullsFirst: true)
+          .order('created_at', ascending: false),
       // Creation time breaks ties: never any other order than the user's.
       // Ascending spelled out: postgrest sorts descending by default, which
       // flipped every list on each refetch.
@@ -113,6 +118,31 @@ class ListRepositorySupabase extends ListRepository with SyncedRepository {
       Ok() => Result.ok(list),
       Error(:final error) => Result.error(error),
     };
+  }
+
+  /// Each list whose place changed is saved with its new position.
+  @override
+  Future<Result<void>> reorderLists(List<String> ids) async {
+    final byId = {for (final l in _lists) l.id: l};
+    final changed = <TaskList>[];
+    final ordered = <TaskList>[];
+    for (final (i, id) in ids.indexed) {
+      final l = byId.remove(id);
+      if (l == null) continue;
+      final moved = l.copyWith(position: () => i.toDouble());
+      if (l.position != moved.position) changed.add(moved);
+      ordered.add(moved);
+    }
+    _lists = [...ordered, ...byId.values];
+    if (changed.isEmpty) {
+      notifyListeners();
+      return const Result.ok(null);
+    }
+    return push(
+      () => Future.wait([
+        for (final l in changed) client.from('lists').update({'position': l.position}).eq('id', l.id),
+      ]),
+    );
   }
 
   @override

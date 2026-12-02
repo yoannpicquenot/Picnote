@@ -45,9 +45,12 @@ class _SheetDrag extends InheritedWidget {
 }
 
 /// Sheet layout: grab handle, title, optional subtitle, scrolling body,
-/// optional fixed footer. The same rhythm for every sheet: title, 8 px,
-/// subtitle, 20 px, content; 32 px at the bottom (16 above a footer, 32
-/// under it). An explanation belongs in [subtitle], not in the content.
+/// optional fixed footer. The same rhythm for every sheet: the title 24 px
+/// from the top (the handle 16 px from it, 16 px above the title), 8 px,
+/// subtitle, 20 px, content, 20 px between blocks; 32 px at the bottom.
+/// A footer's button sits 24 px under the content (16 below the scrolling
+/// body, 8 above the button) and 32 px above the bottom.
+/// An explanation belongs in [subtitle], not in the content.
 class PnSheet extends StatelessWidget {
   const PnSheet({
     super.key,
@@ -56,7 +59,7 @@ class PnSheet extends StatelessWidget {
     this.subtitle,
     this.titleColor = PnColors.terra,
     this.footer,
-    this.gap = 18,
+    this.gap = 20,
   });
 
   final String title;
@@ -78,7 +81,7 @@ class PnSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -90,9 +93,9 @@ class PnSheet extends StatelessWidget {
                       decoration: BoxDecoration(color: PnColors.line, borderRadius: BorderRadius.circular(2)),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                 ] else
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                 Text(title, style: PnText.sheetTitle.copyWith(color: titleColor, height: 1.15)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 8),
@@ -112,7 +115,7 @@ class PnSheet extends StatelessWidget {
               ),
             ),
           ),
-          if (footer != null) Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, keyboard > 0 ? 12 : 32), child: footer),
+          if (footer != null) Padding(padding: EdgeInsets.fromLTRB(20, 8, 20, keyboard > 0 ? 12 : 32), child: footer),
         ],
       ),
     );

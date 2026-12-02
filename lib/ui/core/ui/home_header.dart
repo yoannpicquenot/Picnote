@@ -26,14 +26,51 @@ class HomeHeaderSpace extends InheritedWidget {
   bool updateShouldNotify(HomeHeaderSpace oldWidget) => height != oldWidget.height;
 }
 
+/// Space between the header and the page's title, on the tabs: 28 under
+/// the avatars, which have 4 of padding.
+const homeHeaderBelow = 24.0;
+
+/// Space between the sections of home.
+const tabBlockGap = 32.0;
+
+/// Space between a tab's title ("Lists.", "Notes.") and what comes first
+/// under it.
+const tabTitleGap = 20.0;
+
 /// Room for the header, which is drawn over the page so that it stays in
-/// place while swiping between tabs.
+/// place while swiping between tabs, and [homeHeaderBelow] under it.
 class HomeHeaderGap extends StatelessWidget {
   const HomeHeaderGap({super.key});
 
   @override
   Widget build(BuildContext context) =>
-      SizedBox(height: context.dependOnInheritedWidgetOfExactType<HomeHeaderSpace>()?.height ?? 0);
+      SizedBox(height: (context.dependOnInheritedWidgetOfExactType<HomeHeaderSpace>()?.height ?? 0) + homeHeaderBelow);
+}
+
+/// A tab's title, "Listes." or "Notes.", with its "+ New" button on the
+/// right.
+class TabTitle extends StatelessWidget {
+  const TabTitle({super.key, required this.title, this.action});
+
+  final String title;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => Row(
+      children: [
+        Expanded(child: Text(title, style: PnText.screenTitle)),
+        if (action case final action?) ...[
+          const SizedBox(width: 12),
+          // Right-aligned at its own width, never more than 60% of the row.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: c.maxWidth * 0.6),
+            child: action,
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 /// Daytime is 7:00–20:00: the watermark is awake and the greeting says "day".
@@ -91,7 +128,7 @@ class _WatermarkState extends State<Watermark> with SingleTickerProviderStateMix
             duration: const Duration(milliseconds: 600),
             switchInCurve: Curves.easeOutBack,
             transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-            child: Face(mood, key: ValueKey(mood), height: day ? 170 : 120),
+            child: Face(mood, key: ValueKey(mood), height: 80),
           ),
         ),
       ),

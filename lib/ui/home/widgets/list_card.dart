@@ -68,7 +68,7 @@ class ListCard extends StatelessWidget {
                   maxLines: 2,
                   style: PnText.cardTitle.copyWith(color: t.fg),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   subtitle,
                   style: TextStyle(fontWeight: FontWeight.w500, fontSize: 12, color: t.fg),

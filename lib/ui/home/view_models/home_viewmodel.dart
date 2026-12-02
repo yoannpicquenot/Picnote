@@ -76,13 +76,15 @@ class HomeViewModel extends ChangeNotifier {
   /// This user, for the avatar on the invite card.
   Member get me => Member(id: _meId, name: name, color: _authRepository.user?.color ?? 0xFFAF5C3C);
 
-  /// The pinned lists.
+  /// The favorites, in the Lists page's order.
   List<TaskList> get visibleLists => pinnedInOrder(_listRepository.lists).take(maxPinnedLists).toList();
 
   int get listCount => _listRepository.lists.length;
 
-  /// From the cards, rearranged on home.
-  Future<void> reorderPinned(List<String> ids) => _listRepository.reorderPinned(ids);
+  /// The favorites, rearranged on home, in the order of [ids]: they swap places on the Lists
+  /// page too, the other lists staying where they are.
+  Future<void> reorderPinned(List<String> ids) =>
+      _listRepository.reorderLists(withFavoritesInOrder(_listRepository.lists, ids));
 
   /// Nothing yet: right after onboarding.
   bool get isEmpty => _listRepository.lists.isEmpty && _noteRepository.notes.isEmpty;

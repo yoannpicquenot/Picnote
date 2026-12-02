@@ -14,6 +14,7 @@ import '../../core/ui/controls.dart';
 import '../../core/ui/date_fields.dart';
 import '../../core/ui/item_menu.dart';
 import '../../core/ui/item_sheets.dart';
+import '../../core/ui/reminder_picker.dart';
 import '../../core/ui/layout.dart';
 import '../../core/ui/list_hero.dart';
 import '../../core/ui/list_sheet.dart';
@@ -178,8 +179,8 @@ class _ListScreenState extends State<ListScreen> {
         theme: ListTheme.of(list.color),
         creatorId: list.ownerId,
         pinned: list.pinned,
-        // Room on home: the switch pins in place, the menu stays open.
-        homeFull: vm.homeFull,
+        // The switch works in place, the menu stays open.
+        freeFavorites: vm.freeFavorites,
         onSetPinned: vm.setPinned,
       ),
     );
@@ -189,29 +190,10 @@ class _ListScreenState extends State<ListScreen> {
         await _askShare(vm.list ?? list);
       case ItemMenuAction.invite:
         await showInviteSheet(context);
-      case ItemMenuAction.togglePin:
-        await _togglePin(vm.list ?? list);
       case ItemMenuAction.delete:
         await _deleteList();
       case null:
         break;
-    }
-  }
-
-  /// From the menu only when pinning with home full (otherwise the menu's
-  /// switch pins in place): all lists, in edit mode, to make room; done
-  /// there, back here.
-  Future<void> _togglePin(TaskList list) async {
-    final l10n = AppLocalizations.of(context);
-    if (list.pinned) {
-      await vm.setPinned(false);
-      if (mounted) showToast(context, l10n.unpinnedFromHome);
-    } else if (vm.homeFull) {
-      showToast(context, l10n.homeFull);
-      await context.push(Routes.editLists(returnTo: list.id));
-    } else {
-      await vm.setPinned(true);
-      if (mounted) showToast(context, l10n.pinnedToHome);
     }
   }
 
@@ -232,12 +214,10 @@ class _ListScreenState extends State<ListScreen> {
     if (list == null) return;
     final result = await showPnSheet<(Reminder?,)>(
       context,
-      ReminderSheet(
+      ListReminderSheet(
         initial: list.reminder,
-        defaultTime: vm.defaultTime,
-        theme: ListTheme.of(list.color),
+        defaultHour: Reminder(date: today(), time: vm.defaultTime).hour,
         partnerName: list.isShared ? vm.partner?.name : null,
-        day: list.day,
       ),
       editing: true,
     );
@@ -517,7 +497,7 @@ class _ListScreenState extends State<ListScreen> {
                       child: Pressable(
                         onTap: _reminder,
                         child: InfoPill(
-                          text: list.reminder == null ? l10n.noReminder : reminderLabel(context, list.reminder!),
+                          text: list.reminder == null ? l10n.noReminder : reminderWhenLabel(context, list.reminder!),
                           icon: PnIcons.bell,
                           color: theme.fg,
                           background: PnColors.snow.withValues(alpha: 0.7),

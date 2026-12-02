@@ -76,38 +76,46 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Gap(
-                  gap: 20,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const HomeHeaderGap(),
                     Gap(
-                      gap: 8,
+                      gap: tabBlockGap,
                       children: [
-                        Text(l10n.greeting(vm.name), style: PnText.greeting),
-                        Text(
-                          vm.isEmpty ? l10n.shallWeStart : (day ? l10n.goodDay : l10n.goodNight),
-                          style: PnText.lede,
+                        Gap(
+                          gap: 8,
+                          children: [
+                            Text(l10n.greeting(vm.name), style: PnText.greeting),
+                            Text(
+                              vm.isEmpty ? l10n.shallWeStart : (day ? l10n.goodDay : l10n.goodNight),
+                              style: PnText.lede,
+                            ),
+                          ],
                         ),
+                        // While swiping, the blocks trail the title, one after another.
+                        TabStagger(
+                          depth: 1,
+                          child: MemoCard(
+                            count: vm.memoCount,
+                            partner: vm.partner,
+                            onTap: () => context.push(Routes.memos),
+                          ),
+                        ),
+                        TabStagger(depth: 1, child: _lists(context, l10n)),
+                        // Only once they have something in them.
+                        if (vm.today.isNotEmpty || vm.memosToday.isNotEmpty)
+                          TabStagger(
+                            depth: 2,
+                            child: _section(context, l10n, l10n.todayTitle, vm.today, vm.memosToday),
+                          ),
+                        if (vm.tomorrow.isNotEmpty || vm.memosTomorrow.isNotEmpty)
+                          TabStagger(
+                            depth: 3,
+                            child: _section(context, l10n, l10n.tomorrowTitle, vm.tomorrow, vm.memosTomorrow),
+                          ),
                       ],
                     ),
-                    // While swiping, the blocks trail the title, one after another.
-                    TabStagger(
-                      depth: 1,
-                      child: MemoCard(
-                        count: vm.memoCount,
-                        partner: vm.partner,
-                        onTap: () => context.push(Routes.memos),
-                      ),
-                    ),
-                    TabStagger(depth: 1, child: _lists(context, l10n)),
-                    // Only once they have something in them.
-                    if (vm.today.isNotEmpty || vm.memosToday.isNotEmpty)
-                      TabStagger(depth: 2, child: _section(context, l10n, l10n.todayTitle, vm.today, vm.memosToday)),
-                    if (vm.tomorrow.isNotEmpty || vm.memosTomorrow.isNotEmpty)
-                      TabStagger(
-                        depth: 3,
-                        child: _section(context, l10n, l10n.tomorrowTitle, vm.tomorrow, vm.memosTomorrow),
-                      ),
                   ],
                 ),
               ],
@@ -122,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final vm = widget.viewModel;
     final shown = vm.visibleLists;
     return Gap(
-      gap: 10,
+      gap: 16,
       children: [
         if (shown.isNotEmpty)
           // A long press on a card lets the cards be rearranged.
@@ -176,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final total = tasks.length + memos.length;
     final open = tasks.where((t) => !t.done).length + memos.where((t) => !t.done).length;
     return Gap(
-      gap: 6,
+      gap: 8,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -194,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
             key: ValueKey('memo-${m.id}'),
             // Shown as a list item, checked as one.
             task: Task(id: m.id, listId: '', title: m.title, done: m.done),
-            tag: MemoTag(hour: m.remindHour, onTap: () => context.push(Routes.memos)),
+            tag: MemoTag(hour: m.remindHour, minute: m.remindMinute, onTap: () => context.push(Routes.memos)),
             onToggle: () => vm.toggleMemo(m),
           ),
         for (final t in tasks)

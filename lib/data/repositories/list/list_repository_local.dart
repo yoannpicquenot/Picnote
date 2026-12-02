@@ -51,6 +51,21 @@ class ListRepositoryLocal extends ListRepository {
   }
 
   @override
+  Future<Result<void>> reorderLists(List<String> ids) async {
+    final byId = {for (final l in _lists) l.id: l};
+    final ordered = [
+      for (final (i, id) in ids.indexed)
+        if (byId.remove(id) case final l?) l.copyWith(position: () => i.toDouble()),
+    ];
+    // Any list [ids] missed keeps its place after them.
+    _lists
+      ..clear()
+      ..addAll([...ordered, ...byId.values]);
+    notifyListeners();
+    return const Result.ok(null);
+  }
+
+  @override
   Future<Result<void>> updateList(TaskList list) async {
     final i = _lists.indexWhere((l) => l.id == list.id);
     if (i < 0) return Result.error(Exception('Unknown list ${list.id}'));

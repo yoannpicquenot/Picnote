@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/activity.dart';
 import '../../../domain/models/household.dart';
+import '../../../domain/models/task_list.dart';
 import '../../../l10n/app_localizations.dart';
 import '../themes/colors.dart';
 import '../themes/theme.dart';
@@ -13,19 +14,19 @@ import 'settings_rows.dart';
 import 'sheet.dart';
 
 /// What was picked in an [ItemMenuSheet].
-enum ItemMenuAction { toggleShared, invite, togglePin, delete }
+enum ItemMenuAction { toggleShared, invite, delete }
 
 /// "⋯" menu of an open list or note, in the language of the settings: a
-/// card of actions (pinned to home, shared, or "Invite someone" while
-/// alone, delete), then its 3 latest changes and who created it. Pops the
+/// card of actions (favorite, shared, or "Invite someone" while alone,
+/// delete), then its 3 latest changes and who created it. Pops the
 /// [ItemMenuAction] picked.
 ///
 /// What only its creator may change (sharing, deleting a note the other
 /// wrote) stays visible, greyed, with the reason.
 ///
-/// The pin switch works in place, through [onSetPinned], while home has
-/// room; pinning with home full pops [ItemMenuAction.togglePin] instead, to
-/// make room first.
+/// The favorite switch works in place, through [onSetPinned]. With
+/// [maxPinnedLists] favorites already, it is greyed on a list that is not
+/// one: "Favorites full (4/4)".
 class ItemMenuSheet extends StatefulWidget {
   const ItemMenuSheet({
     super.key,
@@ -38,7 +39,7 @@ class ItemMenuSheet extends StatefulWidget {
     required this.theme,
     this.creatorId,
     this.pinned,
-    this.homeFull = false,
+    this.freeFavorites = 0,
     this.onSetPinned,
     this.canShare = true,
     this.canDelete = true,
@@ -55,13 +56,14 @@ class ItemMenuSheet extends StatefulWidget {
   /// Who created it, when known: shown while the household is two.
   final String? creatorId;
 
-  /// Whether a list is on home; null for a note, which has no pin.
+  /// Whether a list is a favorite, on home; null for a note.
   final bool? pinned;
 
-  /// Home already shows [maxPinnedLists] lists: pinning needs room first.
-  final bool homeFull;
+  /// Places left on home for favorites.
+  final int freeFavorites;
 
-  /// Pins or unpins the list without leaving the menu.
+  /// Adds the list to the favorites or takes it out, without leaving the
+  /// menu.
   final Future<void> Function(bool pinned)? onSetPinned;
 
   /// False on a shared note written by the other member.
@@ -79,14 +81,16 @@ class _ItemMenuSheetState extends State<ItemMenuSheet> {
   Future<void> _togglePin() async {
     final pinned = _pinned;
     final onSetPinned = widget.onSetPinned;
-    if (pinned == null) return;
-    if ((!pinned && widget.homeFull) || onSetPinned == null) {
-      Navigator.pop(context, ItemMenuAction.togglePin);
-      return;
-    }
+    if (pinned == null || onSetPinned == null || _full) return;
     setState(() => _pinned = !pinned);
     await onSetPinned(!pinned);
   }
+
+  /// No room on home for this list, not a favorite yet.
+  bool get _full => _pinned == false && !(widget.pinned ?? false) && widget.freeFavorites <= 0;
+
+  /// Places left once the switch is counted.
+  int get _free => widget.freeFavorites + ((widget.pinned ?? false) ? 1 : 0) - ((_pinned ?? false) ? 1 : 0);
 
   bool get isNote => widget.isNote;
   String get meId => widget.meId;
@@ -127,11 +131,16 @@ class _ItemMenuSheetState extends State<ItemMenuSheet> {
           children: [
             if (_pinned case final pinned?)
               SettingsRow(
-                icon: PnIcons.pin,
-                title: l10n.pinnedOnHome,
-                subtitle: pinned ? l10n.pinnedToHomeSub : l10n.onlyInAllLists,
+                icon: PnIcons.star,
+                title: l10n.addToFavorites,
+                subtitle: pinned
+                    ? l10n.favoriteOnHome
+                    : _full
+                    ? l10n.favoritesFull(maxPinnedLists)
+                    : l10n.favoritePlacesLeft(_free),
                 trailing: PnToggle(on: pinned),
-                onTap: _togglePin,
+                dimmed: _full,
+                onTap: _full ? null : _togglePin,
               ),
             if (partner == null)
               SettingsRow(
@@ -182,31 +191,31 @@ class _ItemMenuSheetState extends State<ItemMenuSheet> {
                 children: [
                   Text(l10n.latestChanges, style: PnText.label),
                   for (final e in latest.take(3)) ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         if (partner != null)
-                          if (_member(e.actorId) case final m?) ...[Avatar.of(m, size: 20), const SizedBox(width: 10)],
+                          if (_member(e.actorId) case final m?) ...[Avatar.of(m, size: 20), const SizedBox(width: 12)],
                         Expanded(
                           child: Text(
                             activityText(l10n, e, meId: meId, solo: partner == null, actor: _member(e.actorId)),
                             style: const TextStyle(
                               fontWeight: FontWeight.w500,
-                              fontSize: 13,
-                              height: 1.35,
+                              fontSize: 14,
+                              height: 1.43,
                               color: PnColors.ink,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 12),
                         Text(editedLabel(context, e.at), style: PnText.meta),
                       ],
                     ),
                   ],
                   if (partner != null && creator != null) ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     const SoftDivider(),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Text(creator.id == meId ? l10n.createdByYou : l10n.createdBy(creator.name), style: PnText.meta),
                   ],
                 ],

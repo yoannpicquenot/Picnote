@@ -112,20 +112,6 @@ GoRouter router(AuthRepository authRepository, HouseholdRepository householdRepo
               path: Routes.lists,
               pageBuilder: (context, state) => _tabs(context, state, 1, authRepository, householdRepository),
             ),
-            // Opened from a list when home is full: all lists on their own,
-            // in edit mode, to unpin one.
-            GoRoute(
-              path: '/lists-edit',
-              pageBuilder: (context, state) => _page(
-                context,
-                state,
-                _Motion.deeper,
-                _Owned(
-                  create: () => _allLists(context, authRepository, householdRepository, editing: true),
-                  builder: (vm) => AllListsScreen(viewModel: vm, returnTo: state.uri.queryParameters['back']),
-                ),
-              ),
-            ),
             GoRoute(
               path: Routes.memos,
               pageBuilder: (context, state) => _page(
@@ -283,11 +269,8 @@ Page<void> _tabs(
         ),
         _Owned(
           create: () => _allLists(context, authRepository, householdRepository),
-          builder: (vm) => AllListsScreen(
-            viewModel: vm,
-            asTab: true,
-            onCreateList: () => startNewList(context, context.read<ShellViewModel>()),
-          ),
+          builder: (vm) =>
+              AllListsScreen(viewModel: vm, onCreateList: () => startNewList(context, context.read<ShellViewModel>())),
         ),
         _Owned(
           create: () => NotesViewModel(noteRepository: context.read(), householdRepository: householdRepository),
@@ -299,12 +282,8 @@ Page<void> _tabs(
   ),
 );
 
-AllListsViewModel _allLists(
-  BuildContext context,
-  AuthRepository auth,
-  HouseholdRepository household, {
-  bool editing = false,
-}) => AllListsViewModel(listRepository: context.read(), householdRepository: household, editing: editing);
+AllListsViewModel _allLists(BuildContext context, AuthRepository auth, HouseholdRepository household) =>
+    AllListsViewModel(listRepository: context.read(), householdRepository: household);
 
 SettingsViewModel _settings(BuildContext context, AuthRepository auth, HouseholdRepository household) =>
     SettingsViewModel(

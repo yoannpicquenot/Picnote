@@ -137,8 +137,7 @@ class _NoteScreenState extends State<NoteScreen> {
         await showInviteSheet(context);
       case ItemMenuAction.delete:
         await _delete();
-      // Notes have no pin.
-      case ItemMenuAction.togglePin || null:
+      case null:
         break;
     }
   }
