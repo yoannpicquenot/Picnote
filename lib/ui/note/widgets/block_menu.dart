@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/note.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../core/themes/colors.dart';
+import '../../core/themes/shadows.dart';
 import '../../core/ui/pn_icon.dart';
 
 /// A "/" menu pick: the kind of line, and a heading's level.
@@ -30,7 +31,7 @@ class BlockMenu extends StatelessWidget {
         decoration: BoxDecoration(
           color: PnColors.snow,
           borderRadius: BorderRadius.circular(18),
-          boxShadow: const [BoxShadow(color: Color(0x2E583727), blurRadius: 40, offset: Offset(0, 8))],
+          boxShadow: PnShadows.popover,
         ),
         child: SingleChildScrollView(
           child: Column(

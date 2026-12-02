@@ -8,7 +8,8 @@ export 'mascot_data.dart' show MascotMood;
 
 String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
-/// A static mascot face, as used for decoration (auth, empty states).
+/// A mascot face, as used for decoration (auth, empty states) and on lists.
+/// [eyes] below 1 squashes the eyes alone, around their middle, to blink.
 class Face extends StatelessWidget {
   const Face(
     this.mood, {
@@ -16,20 +17,39 @@ class Face extends StatelessWidget {
     required this.height,
     this.color = PnColors.terra,
     this.highlight = PnColors.peach,
+    this.eyes = 1,
   });
 
   final MascotMood mood;
   final double height;
   final Color color;
   final Color highlight;
+  final double eyes;
 
   @override
   Widget build(BuildContext context) {
     final svg = mascotSvgs[mood]!;
-    final markup =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svg.width} ${svg.height}" fill="none" overflow="visible">'
-        '${svg.body.replaceAll('currentColor', _hex(color)).replaceAll('HIGHLIGHT', _hex(highlight))}</svg>';
-    return SvgPicture.string(markup, height: height, width: height * svg.width / svg.height);
+    final width = height * svg.width / svg.height;
+    Widget layer(String body) => SvgPicture.string(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svg.width} ${svg.height}" fill="none" overflow="visible">'
+      '${body.replaceAll('currentColor', _hex(color)).replaceAll('HIGHLIGHT', _hex(highlight))}</svg>',
+      height: height,
+      width: width,
+    );
+    if (eyes == 1) return layer(svg.body);
+    // The eyes on their own layer, squashed around their middle; the rest
+    // of the face stays still.
+    final middle = (svg.eyesTop + svg.eyesBottom) / 2 / svg.height;
+    return Stack(
+      children: [
+        layer(svg.rest),
+        Transform(
+          alignment: Alignment(0, middle * 2 - 1),
+          transform: Matrix4.diagonal3Values(1, eyes, 1),
+          child: layer(svg.eyes),
+        ),
+      ],
+    );
   }
 }
 
@@ -89,31 +109,19 @@ class _MascotState extends State<Mascot> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  Widget _face(MascotMood mood) {
-    final face = Face(mood, height: widget.height, color: widget.color, highlight: widget.highlight);
-    // Eyes sit in the top half: squash a clipped copy of it to blink.
-    return AnimatedBuilder(
-      key: ValueKey(mood),
-      animation: _blink,
-      builder: (context, _) {
-        final scale = _blink.isAnimating ? _blinkCurve.evaluate(_blink) : 1.0;
-        if (scale == 1.0) return face;
-        return Stack(
-          children: [
-            ClipRect(clipper: const _Band(0.55, 1), child: face),
-            ClipRect(
-              clipper: const _Band(0, 0.55),
-              child: Transform(
-                alignment: const Alignment(0, -0.45),
-                transform: Matrix4.diagonal3Values(1, scale, 1),
-                child: face,
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  /// Blinks with its eyes only, as in the prototype: they close to 8 % of
+  /// their height and open again, in 220 ms.
+  Widget _face(MascotMood mood) => AnimatedBuilder(
+    key: ValueKey(mood),
+    animation: _blink,
+    builder: (context, _) => Face(
+      mood,
+      height: widget.height,
+      color: widget.color,
+      highlight: widget.highlight,
+      eyes: _blink.isAnimating ? _blinkCurve.transform(Curves.easeInOut.transform(_blink.value)) : 1,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -137,17 +145,4 @@ class _MascotState extends State<Mascot> with TickerProviderStateMixin {
       ),
     );
   }
-}
-
-class _Band extends CustomClipper<Rect> {
-  const _Band(this.top, this.bottom);
-
-  final double top;
-  final double bottom;
-
-  @override
-  Rect getClip(Size size) => Rect.fromLTRB(-size.width, size.height * top, size.width * 2, size.height * bottom);
-
-  @override
-  bool shouldReclip(_Band old) => old.top != top || old.bottom != bottom;
 }

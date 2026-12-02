@@ -1,14 +1,15 @@
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../domain/models/task_list.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../core/themes/colors.dart';
+import '../../core/themes/shadows.dart';
 import '../../core/themes/theme.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/pn_icon.dart';
+import '../../core/ui/swipe_to_delete.dart';
 
 /// Space between two list cards.
 const _gap = 8.0;
@@ -138,18 +139,24 @@ class _ListCardsState extends State<ListCards> with SingleTickerProviderStateMix
             onDragEnd: (_) => _drop(),
             feedback: _Lifted(size: () => _liftedSize, child: card),
             childWhenDragging: _Place(child: card),
-            child: _Wiggle(
-              animation: _wiggle,
-              index: index,
-              child: _Swipeable(
-                open: _open == list.id,
-                enabled: !held,
-                deleteLabel: AppLocalizations.of(context).delete,
-                onOpen: () => _setOpen(list.id),
-                onClose: () => _setOpen(_open == list.id ? null : _open),
-                onTap: () => _open != null ? _setOpen(null) : widget.onOpen(list),
-                onDelete: () => widget.onDelete(list),
-                child: card,
+            // While one is held, the others step back.
+            child: AnimatedOpacity(
+              opacity: held ? 0.6 : 1,
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOut,
+              child: _Wiggle(
+                animation: _wiggle,
+                index: index,
+                child: _Swipeable(
+                  open: _open == list.id,
+                  enabled: !held,
+                  deleteLabel: AppLocalizations.of(context).delete,
+                  onOpen: () => _setOpen(list.id),
+                  onClose: () => _setOpen(_open == list.id ? null : _open),
+                  onTap: () => _open != null ? _setOpen(null) : widget.onOpen(list),
+                  onDelete: () => widget.onDelete(list),
+                  child: card,
+                ),
               ),
             ),
           ),
@@ -250,12 +257,7 @@ class _Lifted extends StatelessWidget {
           width: size?.width,
           height: size?.height,
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: const [
-                BoxShadow(color: Color(0x4D583727), blurRadius: 36, offset: Offset(0, 18), spreadRadius: -14),
-              ],
-            ),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: PnShadows.lifted),
             child: child,
           ),
         ),
@@ -387,8 +389,8 @@ class _SwipeableState extends State<_Swipeable> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final drag = widget.enabled
         ? <Type, GestureRecognizerFactory>{
-            _LeftDrag: GestureRecognizerFactoryWithHandlers<_LeftDrag>(
-              () => _LeftDrag(canGoRight: () => _slide.value > 0),
+            LeftSwipeRecognizer: GestureRecognizerFactoryWithHandlers<LeftSwipeRecognizer>(
+              () => LeftSwipeRecognizer(canGoRight: () => _slide.value > 0),
               (r) => r
                 // The device's own slop, as the tabs' pager has: with the
                 // default, larger one, the pager would take every swipe.
@@ -440,35 +442,6 @@ class _SwipeableState extends State<_Swipeable> with TickerProviderStateMixin {
             ),
       child: card,
     );
-  }
-}
-
-/// A sideways drag that only starts to the left, unless [canGoRight]:
-/// a swipe to the right on a closed card still goes to the previous tab.
-class _LeftDrag extends HorizontalDragGestureRecognizer {
-  _LeftDrag({required this.canGoRight});
-
-  final bool Function() canGoRight;
-
-  double _dx = 0;
-
-  @override
-  void addAllowedPointer(PointerDownEvent event) {
-    _dx = 0;
-    super.addAllowedPointer(event);
-  }
-
-  @override
-  void handleEvent(PointerEvent event) {
-    if (event is PointerMoveEvent) {
-      _dx += event.delta.dx;
-      if (_dx > 4 && !canGoRight()) {
-        resolve(GestureDisposition.rejected);
-        stopTrackingPointer(event.pointer);
-        return;
-      }
-    }
-    super.handleEvent(event);
   }
 }
 

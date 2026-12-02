@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../themes/colors.dart';
+import '../themes/shadows.dart';
 import '../themes/theme.dart';
 import 'buttons.dart';
 import 'pn_icon.dart';
@@ -284,11 +285,7 @@ class PnToggle extends StatelessWidget {
         child: Container(
           width: 22,
           height: 22,
-          decoration: const BoxDecoration(
-            color: PnColors.snow,
-            shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: Color(0x331C120D), blurRadius: 3, offset: Offset(0, 1))],
-          ),
+          decoration: const BoxDecoration(color: PnColors.snow, shape: BoxShape.circle, boxShadow: PnShadows.knob),
         ),
       ),
     );

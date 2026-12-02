@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/routes.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/colors.dart';
+import '../../core/themes/shadows.dart';
 import '../../core/themes/theme.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/controls.dart';
@@ -281,9 +282,7 @@ class _ListScreenState extends State<ListScreen> {
                     decoration: BoxDecoration(
                       color: PnColors.snow,
                       borderRadius: BorderRadius.circular(22),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0x4D583727), blurRadius: 36, offset: Offset(0, 18), spreadRadius: -14),
-                      ],
+                      boxShadow: PnShadows.lifted,
                     ),
                     child: child,
                   ),
@@ -298,20 +297,25 @@ class _ListScreenState extends State<ListScreen> {
                 key: ValueKey(t.id),
                 index: i,
                 enabled: open.length > 1,
+                // Rows 44 px tall, 8 px apart.
                 child: ContentWidth(
-                  child: TaskRow(
-                    task: t,
-                    author: vm.authorOf(t),
-                    background: Colors.transparent,
-                    handle: open.length > 1
-                        ? ReorderableDragStartListener(
-                            index: i,
-                            child: Semantics(label: l10n.dragToReorder, child: const Grip()),
-                          )
-                        : null,
-                    onToggle: () => vm.toggle(t),
-                    onRename: (title) => vm.rename(t, title),
-                    onDelete: () => _deleteTask(t),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: TaskRow(
+                      task: t,
+                      author: vm.authorOf(t),
+                      background: Colors.transparent,
+                      minHeight: 44,
+                      handle: open.length > 1
+                          ? ReorderableDragStartListener(
+                              index: i,
+                              child: Semantics(label: l10n.dragToReorder, child: const Grip()),
+                            )
+                          : null,
+                      onToggle: () => vm.toggle(t),
+                      onRename: (title) => vm.rename(t, title),
+                      onDelete: () => _deleteTask(t),
+                    ),
                   ),
                 ),
               );
@@ -321,7 +325,7 @@ class _ListScreenState extends State<ListScreen> {
         SliverToBoxAdapter(
           child: ContentWidth(
             child: Gap(
-              gap: 6,
+              gap: 8,
               children: [
                 if ((vm.draft, vm.drafter) case (final draft?, final drafter?))
                   DraftTaskRow(text: draft.text, member: drafter),
@@ -356,6 +360,7 @@ class _ListScreenState extends State<ListScreen> {
                     key: ValueKey(t.id),
                     task: t,
                     author: vm.authorOf(t),
+                    minHeight: 44,
                     onToggle: () => vm.toggle(t),
                     onRename: (title) => vm.rename(t, title),
                     onDelete: () => _deleteTask(t),

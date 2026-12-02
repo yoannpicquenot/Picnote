@@ -13,6 +13,7 @@ import 'avatar.dart';
 import 'buttons.dart';
 import 'controls.dart';
 import 'pn_icon.dart';
+import 'swipe_to_delete.dart';
 
 /// A task: checkbox, title (tap to rename, or to check when [onRename] is
 /// null), optional tag or author avatar, and a drag handle. Swipe left to
@@ -28,6 +29,7 @@ class TaskRow extends StatefulWidget {
     this.author,
     this.handle,
     this.background = PnColors.cream,
+    this.minHeight = 36,
   });
 
   final Task task;
@@ -47,6 +49,9 @@ class TaskRow extends StatefulWidget {
   final Member? author;
   final Widget? handle;
   final Color background;
+
+  /// 36 on home; 44 on a list's page, where rows are 8 px apart.
+  final double minHeight;
 
   @override
   State<TaskRow> createState() => _TaskRowState();
@@ -107,19 +112,15 @@ class _TaskRowState extends State<TaskRow> {
       height: firstLine,
       child: OverflowBox(fit: OverflowBoxFit.deferToChild, minHeight: 0, maxHeight: double.infinity, child: child),
     );
-    return Dismissible(
-      key: ValueKey('dismiss-${task.id}'),
-      direction: widget.onDelete == null ? DismissDirection.none : DismissDirection.endToStart,
-      onDismissed: (_) => widget.onDelete?.call(),
-      background: Container(
-        color: PnColors.danger,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        child: Text(l10n.delete, style: PnText.pill.copyWith(color: PnColors.snow)),
-      ),
+    return SwipeToDelete(
+      label: l10n.delete,
+      enabled: widget.onDelete != null && !_editing,
+      onDelete: () => widget.onDelete?.call(),
+      // A see-through row still hides "Delete" while it slides.
+      openBackground: widget.background.a == 0 ? PnColors.cream : widget.background,
       child: Container(
         color: widget.background,
-        constraints: const BoxConstraints(minHeight: 36),
+        constraints: BoxConstraints(minHeight: widget.minHeight),
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

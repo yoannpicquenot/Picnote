@@ -7,6 +7,7 @@ import '../../../domain/models/task_list.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/routes.dart';
 import '../../core/themes/colors.dart';
+import '../../core/themes/shadows.dart';
 import '../../core/ui/list_sheet.dart';
 import '../../core/ui/layout.dart';
 import '../../core/ui/pn_icon.dart';
@@ -352,7 +353,7 @@ class _BottomBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: PnColors.snow,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: PnColors.shadow, blurRadius: 40, offset: Offset(0, 8))],
+        boxShadow: PnShadows.tabBar,
       ),
       child: Row(children: [for (var i = 0; i < tabs.length; i++) tabButton(i)]),
     );

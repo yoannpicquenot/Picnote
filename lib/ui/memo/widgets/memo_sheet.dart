@@ -6,6 +6,7 @@ import '../../../domain/models/reminder.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/dates.dart';
 import '../../core/themes/colors.dart';
+import '../../core/themes/shadows.dart';
 import '../../core/themes/theme.dart';
 import '../../core/ui/buttons.dart';
 import '../../core/ui/controls.dart';
@@ -302,9 +303,7 @@ class _Segmented<T> extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: v == value ? PnColors.snow : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
-                        boxShadow: v == value
-                            ? const [BoxShadow(color: Color(0x24583727), blurRadius: 4, offset: Offset(0, 1))]
-                            : null,
+                        boxShadow: v == value ? PnShadows.selected : null,
                       ),
                       child: Text(
                         text,

@@ -12,6 +12,7 @@ import '../../core/ui/controls.dart';
 import '../../core/ui/layout.dart';
 import '../../core/ui/memo_parts.dart';
 import '../../core/ui/pn_icon.dart';
+import '../../core/ui/swipe_to_delete.dart';
 import '../../core/ui/task_row.dart';
 import '../../core/ui/toast.dart';
 import '../view_models/memo_viewmodel.dart';
@@ -154,16 +155,9 @@ class _MemoRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = task;
     final meta = t.done ? null : memoMetaLine(context, t);
-    return Dismissible(
-      key: ValueKey('dismiss-${t.id}'),
-      direction: DismissDirection.endToStart,
-      onDismissed: (_) => onDelete(),
-      background: Container(
-        color: PnColors.danger,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        child: Text(l10n.delete, style: PnText.pill.copyWith(color: PnColors.snow)),
-      ),
+    return SwipeToDelete(
+      label: l10n.delete,
+      onDelete: onDelete,
       child: Container(
         color: PnColors.cream,
         constraints: const BoxConstraints(minHeight: 56),

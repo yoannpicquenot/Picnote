@@ -6,6 +6,7 @@ import '../../../domain/models/reminder.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../utils/dates.dart';
 import '../themes/colors.dart';
+import '../themes/shadows.dart';
 import '../themes/theme.dart';
 import 'buttons.dart';
 import 'date_fields.dart';
@@ -398,7 +399,7 @@ class _TimeWheelState extends State<TimeWheel> {
             decoration: BoxDecoration(
               color: PnColors.snow,
               borderRadius: BorderRadius.circular(12),
-              boxShadow: const [BoxShadow(color: Color(0x24583727), blurRadius: 4, offset: Offset(0, 1))],
+              boxShadow: PnShadows.selected,
             ),
           ),
           Row(

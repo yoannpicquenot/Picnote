@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/household.dart';
 import '../../../l10n/app_localizations.dart';
 import '../themes/colors.dart';
+import '../themes/shadows.dart';
 import '../themes/theme.dart';
 import '../view_models/who_is_here.dart';
 import 'avatar.dart';
@@ -388,7 +389,7 @@ class _WhoIsHerePanelState extends State<_WhoIsHerePanel> {
         decoration: BoxDecoration(
           color: PnColors.snow,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: const [BoxShadow(color: Color(0x2E583727), blurRadius: 40, offset: Offset(0, 8))],
+          boxShadow: PnShadows.popover,
         ),
         child: FutureBuilder(
           future: _latest,

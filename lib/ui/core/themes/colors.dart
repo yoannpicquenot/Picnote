@@ -30,7 +30,6 @@ abstract final class PnColors {
   static const roseBg = Color(0xFFF6DDDB);
   static const scrim = Color(0x591C120D);
   static const translucentSnow = Color(0x8CFFFDFA);
-  static const shadow = Color(0x1F583727);
 
   // Pressed states (picnote-colors-tokens.css, --state-*).
   /// Peach buttons (back square, "Resend") while pressed.

@@ -4,6 +4,7 @@ import '../../../domain/models/household.dart';
 import '../../../domain/models/task_list.dart';
 import '../../../l10n/app_localizations.dart';
 import '../themes/colors.dart';
+import '../themes/shadows.dart';
 import '../themes/theme.dart';
 import 'buttons.dart';
 import 'controls.dart';
@@ -173,7 +174,7 @@ class IconColorPicker extends StatelessWidget {
       decoration: BoxDecoration(
         color: PnColors.snow,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [BoxShadow(color: Color(0x2E583727), blurRadius: 40, offset: Offset(0, 8))],
+        boxShadow: PnShadows.popover,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

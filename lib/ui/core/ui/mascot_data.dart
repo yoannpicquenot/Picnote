@@ -2,12 +2,26 @@
 /// `HIGHLIGHT` the shine in the eyes (usually the background color).
 enum MascotMood { cheerful, happy, joy, wink, love, peek, surprised, sleepy }
 
+/// A face in its view box: its eyes apart from the rest, so that they alone
+/// can blink, squashed around their middle ([eyesTop] to [eyesBottom]).
 class MascotSvg {
-  const MascotSvg(this.width, this.height, this.body);
+  const MascotSvg(
+    this.width,
+    this.height, {
+    required this.eyes,
+    required this.rest,
+    required this.eyesTop,
+    required this.eyesBottom,
+  });
 
   final double width;
   final double height;
-  final String body;
+  final String eyes;
+  final String rest;
+  final double eyesTop;
+  final double eyesBottom;
+
+  String get body => eyes + rest;
 }
 
 const _eyeArc =
@@ -29,58 +43,87 @@ const _heart =
     '<path d="M19 34C19 34 0 22.5 0 10.5C0 4.5 4.8 0 10.5 0C14.2 0 17.3 2 19 5C20.7 2 23.8 0 27.5 0C33.2 0 38 4.5 38 10.5C38 22.5 19 34 19 34Z" fill="currentColor"/>';
 
 final mascotSvgs = <MascotMood, MascotSvg>{
-  MascotMood.happy: MascotSvg(136, 79, _p(_eyeArc) + _p(_eyeArcRight) + _p(_mouthLeft) + _p(_mouthRight)),
+  MascotMood.happy: MascotSvg(
+    136,
+    79,
+    eyes: _p(_eyeArc) + _p(_eyeArcRight),
+    rest: _p(_mouthLeft) + _p(_mouthRight),
+    eyesTop: 0,
+    eyesBottom: 26,
+  ),
   MascotMood.cheerful: MascotSvg(
     136,
     79,
-    '<g transform="translate(20 4) scale(0.84)">$_eyeBall</g>'
-    '<g transform="translate(84 4) scale(0.84)">$_eyeBall</g>'
-    '<path d="M55 60C59.5 63.5 63.8 65 68 65C72.2 65 76.5 63.5 81 60" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    eyes:
+        '<g transform="translate(20 4) scale(0.84)">$_eyeBall</g>'
+        '<g transform="translate(84 4) scale(0.84)">$_eyeBall</g>',
+    eyesTop: 4,
+    eyesBottom: 36,
+    rest: '<path d="M55 60C59.5 63.5 63.8 65 68 65C72.2 65 76.5 63.5 81 60" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
   ),
   MascotMood.joy: MascotSvg(
     136,
     79,
-    '${_p(_eyeArc)}${_p(_eyeArcRight)}'
-    '<path d="M40 46H96C96 63 83.5 73 68 73C52.5 73 40 63 40 46Z" fill="HIGHLIGHT" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>'
-    '<path d="M55 70C58.5 64.5 63 62 68 62C73 62 77.5 64.5 81 70C77.5 72 73 73 68 73C63 73 58.5 72 55 70Z" fill="currentColor"/>'
-    '<path d="M22 44C24 41 28 41 30 44M106 44C108 41 112 41 114 44" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" fill="none"/>',
+    eyes: '${_p(_eyeArc)}${_p(_eyeArcRight)}',
+    eyesTop: 0,
+    eyesBottom: 26,
+    rest:
+        '<path d="M40 46H96C96 63 83.5 73 68 73C52.5 73 40 63 40 46Z" fill="HIGHLIGHT" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M55 70C58.5 64.5 63 62 68 62C73 62 77.5 64.5 81 70C77.5 72 73 73 68 73C63 73 58.5 72 55 70Z" fill="currentColor"/>'
+        '<path d="M22 44C24 41 28 41 30 44M106 44C108 41 112 41 114 44" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" fill="none"/>',
   ),
   MascotMood.wink: MascotSvg(
     122,
     87,
-    '$_eyeBall'
-    '${_p('M111.643 26.6518L115.566 29.7366L121.748 21.8759L117.817 18.7852L114.727 22.7155C117.817 18.7852 117.814 18.7828 117.814 18.7828L117.811 18.78L117.802 18.7731L117.778 18.7545C117.759 18.7399 117.735 18.7211 117.705 18.6981C117.645 18.6523 117.564 18.5901 117.461 18.5131C117.255 18.3592 116.964 18.1458 116.596 17.8854C115.859 17.3652 114.807 16.6537 113.497 15.852C110.891 14.2579 107.188 12.2598 102.858 10.7158C94.3214 7.67185 82.2488 6.06344 71.8493 14.5037C69.7052 16.2439 69.3777 19.3927 71.1179 21.5368C72.8581 23.681 76.0069 24.0084 78.151 22.2683C84.5919 17.0409 92.3825 17.5972 99.4991 20.1349C102.996 21.3818 106.066 23.0288 108.278 24.3821C109.376 25.0541 110.244 25.6418 110.825 26.0524C111.115 26.2574 111.333 26.4173 111.47 26.5203C111.539 26.5718 111.588 26.6091 111.616 26.6305L111.642 26.6504L111.643 26.6518Z')}'
-    '<g transform="translate(-7.126 8)">${_p(_mouthLeft)}${_p(_mouthRight)}</g>',
+    eyesTop: 0,
+    eyesBottom: 38,
+    eyes:
+        '$_eyeBall'
+        '${_p('M111.643 26.6518L115.566 29.7366L121.748 21.8759L117.817 18.7852L114.727 22.7155C117.817 18.7852 117.814 18.7828 117.814 18.7828L117.811 18.78L117.802 18.7731L117.778 18.7545C117.759 18.7399 117.735 18.7211 117.705 18.6981C117.645 18.6523 117.564 18.5901 117.461 18.5131C117.255 18.3592 116.964 18.1458 116.596 17.8854C115.859 17.3652 114.807 16.6537 113.497 15.852C110.891 14.2579 107.188 12.2598 102.858 10.7158C94.3214 7.67185 82.2488 6.06344 71.8493 14.5037C69.7052 16.2439 69.3777 19.3927 71.1179 21.5368C72.8581 23.681 76.0069 24.0084 78.151 22.2683C84.5919 17.0409 92.3825 17.5972 99.4991 20.1349C102.996 21.3818 106.066 23.0288 108.278 24.3821C109.376 25.0541 110.244 25.6418 110.825 26.0524C111.115 26.2574 111.333 26.4173 111.47 26.5203C111.539 26.5718 111.588 26.6091 111.616 26.6305L111.642 26.6504L111.643 26.6518Z')}',
+    rest: '<g transform="translate(-7.126 8)">${_p(_mouthLeft)}${_p(_mouthRight)}</g>',
   ),
   MascotMood.love: MascotSvg(
     136,
     79,
-    '<g transform="translate(10 0) scale(1.05)">$_heart</g>'
-    '<g transform="translate(86 0) scale(1.05)">$_heart</g>'
-    '${_p(_mouthLeft)}${_p(_mouthRight)}',
+    eyes:
+        '<g transform="translate(10 0) scale(1.05)">$_heart</g>'
+        '<g transform="translate(86 0) scale(1.05)">$_heart</g>',
+    eyesTop: 0,
+    eyesBottom: 36,
+    rest: '${_p(_mouthLeft)}${_p(_mouthRight)}',
   ),
   MascotMood.peek: MascotSvg(
     136,
     84,
-    '<g transform="translate(16 0)"><circle cx="19" cy="19" r="19" fill="currentColor"/><circle cx="29" cy="19" r="6.5" fill="HIGHLIGHT"/><circle cx="21" cy="12" r="2.6" fill="HIGHLIGHT"/></g>'
-    '<g transform="translate(82 0)"><circle cx="19" cy="19" r="19" fill="currentColor"/><circle cx="29" cy="19" r="6.5" fill="HIGHLIGHT"/><circle cx="21" cy="12" r="2.6" fill="HIGHLIGHT"/></g>'
-    '<g transform="translate(26 -2)">${_p(_mouthLeft)}</g>',
+    eyesTop: 0,
+    eyesBottom: 38,
+    eyes:
+        '<g transform="translate(16 0)"><circle cx="19" cy="19" r="19" fill="currentColor"/><circle cx="29" cy="19" r="6.5" fill="HIGHLIGHT"/><circle cx="21" cy="12" r="2.6" fill="HIGHLIGHT"/></g>'
+        '<g transform="translate(82 0)"><circle cx="19" cy="19" r="19" fill="currentColor"/><circle cx="29" cy="19" r="6.5" fill="HIGHLIGHT"/><circle cx="21" cy="12" r="2.6" fill="HIGHLIGHT"/></g>',
+    rest: '<g transform="translate(26 -2)">${_p(_mouthLeft)}</g>',
   ),
   MascotMood.surprised: MascotSvg(
     136,
     104,
-    '<g transform="translate(18 0) scale(0.6)">${_p(_eyeArc)}</g>'
-    '<g transform="translate(36 0) scale(0.6)">${_p(_eyeArcRight)}</g>'
-    '<g transform="translate(16 22)">$_eyeBall</g>'
-    '<g transform="translate(82 22)">$_eyeBall</g>'
-    '<ellipse cx="68" cy="88" rx="11" ry="14" fill="currentColor"/>',
+    // The brows blink with the eyes.
+    eyes:
+        '<g transform="translate(18 0) scale(0.6)">${_p(_eyeArc)}</g>'
+        '<g transform="translate(36 0) scale(0.6)">${_p(_eyeArcRight)}</g>'
+        '<g transform="translate(16 22)">$_eyeBall</g>'
+        '<g transform="translate(82 22)">$_eyeBall</g>',
+    eyesTop: 0,
+    eyesBottom: 60,
+    rest: '<ellipse cx="68" cy="88" rx="11" ry="14" fill="currentColor"/>',
   ),
   MascotMood.sleepy: MascotSvg(
     168,
     79,
-    '<g transform="translate(0 26) scale(1 -1)">${_p(_eyeArc)}${_p(_eyeArcRight)}</g>'
-    '<g transform="translate(19.6 16) scale(0.72)">${_p(_mouthLeft)}${_p(_mouthRight)}</g>'
-    '<path d="M140 4H154L140 18H154" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
-    '<path d="M156 26H165L156 35H165" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    eyes: '<g transform="translate(0 26) scale(1 -1)">${_p(_eyeArc)}${_p(_eyeArcRight)}</g>',
+    eyesTop: 0,
+    eyesBottom: 26,
+    rest:
+        '<g transform="translate(19.6 16) scale(0.72)">${_p(_mouthLeft)}${_p(_mouthRight)}</g>'
+        '<path d="M140 4H154L140 18H154" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        '<path d="M156 26H165L156 35H165" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
   ),
 };

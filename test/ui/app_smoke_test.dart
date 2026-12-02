@@ -994,7 +994,11 @@ void main() {
     expect(added.authorId, 'me');
 
     final order = [for (final t in repo.tasks) t.id];
-    await tester.drag(find.text('Appeler le plombier'), const Offset(-500, 0));
+    // A swipe uncovers "Delete"; letting go deletes nothing.
+    await tester.drag(find.text('Appeler le plombier'), const Offset(-200, 0));
+    await settle(tester);
+    expect(repo.tasks.map((t) => t.id), order);
+    await tester.tap(find.text('Supprimer'));
     await settle(tester);
     expect(find.text('Appeler le plombier'), findsNothing);
     expect(find.text('« Appeler le plombier » supprimée'), findsOneWidget);

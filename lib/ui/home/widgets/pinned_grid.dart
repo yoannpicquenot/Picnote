@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/themes/shadows.dart';
+
 import '../../../domain/models/task_list.dart';
 import '../../core/ui/layout.dart';
 
@@ -95,7 +97,7 @@ class _PinnedGridState extends State<PinnedGrid> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     final byId = {for (final l in widget.lists) l.id: l};
     final shown = [for (final id in _ids) ?byId[id]];
-    return PairedGrid(spacing: 16, children: [for (final (i, list) in shown.indexed) _slot(list, i)]);
+    return PairedGrid(spacing: 12, children: [for (final (i, list) in shown.indexed) _slot(list, i)]);
   }
 
   Widget _slot(TaskList list, int index) {
@@ -170,12 +172,7 @@ class _Lifted extends StatelessWidget {
         width: size?.width,
         height: size?.height,
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: const [
-              BoxShadow(color: Color(0x4D583727), blurRadius: 36, offset: Offset(0, 18), spreadRadius: -14),
-            ],
-          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), boxShadow: PnShadows.lifted),
           child: child,
         ),
       ),

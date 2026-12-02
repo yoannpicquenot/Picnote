@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/household.dart';
 import '../../../l10n/app_localizations.dart';
 import '../themes/colors.dart';
+import '../themes/shadows.dart';
 import 'avatar.dart';
 import 'buttons.dart';
 import 'layout.dart';
@@ -163,7 +164,7 @@ class _TopToastState extends State<_TopToast> with SingleTickerProviderStateMixi
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
-                      boxShadow: const [BoxShadow(color: Color(0x521C120D), blurRadius: 12, offset: Offset(3, 4))],
+                      boxShadow: PnShadows.floatingDark,
                     ),
                     child: Text(
                       widget.text,
