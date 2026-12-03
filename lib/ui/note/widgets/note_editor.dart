@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import '../../core/ui/buttons.dart';
 import '../../core/ui/controls.dart';
 import '../../core/ui/pn_icon.dart';
 import '../../core/ui/selection_handles.dart';
+import '../../core/ui/task_row.dart';
 import '../view_models/note_viewmodel.dart';
 import 'format_bar.dart';
 import 'note_delta.dart';
@@ -60,6 +62,15 @@ class NoteEditorState extends State<NoteEditor> with SingleTickerProviderStateMi
   /// Body text: size and line height, which the checkbox lines up with.
   static const _bodySize = 16.0;
   static const _bodyHeight = 1.45;
+
+  /// As on every mockup, a checkbox item is at least 32px tall (the 28px
+  /// checkbox and 4px under it), then 8px before what follows: 40px from one
+  /// checkbox to the next, as on lists and the home page.
+  static const _checkRow = TaskRow.minHeight;
+  static const _checkGap = 8.0;
+
+  /// The height of a line of body text, at the phone's text size.
+  double _lineHeight(BuildContext context) => MediaQuery.textScalerOf(context).scale(_bodySize) * _bodyHeight;
 
   /// The items just checked, whose strike is drawn in as on lists.
   Set<Line> _striking = {};
@@ -613,6 +624,12 @@ class NoteEditorState extends State<NoteEditor> with SingleTickerProviderStateMi
       height: _bodyHeight,
       color: PnColors.ink,
     );
+    // The checkbox stands centered on its item's first line, the item's room
+    // under it, then the gap to what follows.
+    final lineHeight = _lineHeight(context);
+    final checkbox = max(lineHeight, PnCheck.size);
+    final overhang = (checkbox - lineHeight) / 2;
+    final checkSpacing = VerticalSpacing(overhang, overhang + max(_checkRow - checkbox, 0) + _checkGap);
     const lineGap = VerticalSpacing(0, 6);
     const none = VerticalSpacing(0, 0);
     const flat = HorizontalSpacing(0, 0);
@@ -688,6 +705,12 @@ class NoteEditorState extends State<NoteEditor> with SingleTickerProviderStateMi
                     // needs its own width.
                     indentWidthBuilder: (block, context, count, numberPointWidth) =>
                         HorizontalSpacing(block.style.attributes[Attribute.list.key] == Attribute.ul ? 26 : 40, 0),
+                    // Bullets keep the text's spacing; checkbox items, done or
+                    // not, stand apart, around a list and in it alike.
+                    spacingBuilder: (block) => switch (block.style.attributes[Attribute.list.key]) {
+                      Attribute.checked || Attribute.unchecked => (around: checkSpacing, lines: checkSpacing),
+                      _ => null,
+                    },
                   ),
                   bold: const TextStyle(fontWeight: FontWeight.w700),
                   italic: const TextStyle(fontStyle: FontStyle.italic),
@@ -767,7 +790,7 @@ class NoteEditorState extends State<NoteEditor> with SingleTickerProviderStateMi
     if (attribute == Attribute.checked || attribute == Attribute.unchecked) {
       // Full size, centered on the first line, even where a line is less
       // tall than the checkbox.
-      final lineHeight = MediaQuery.textScalerOf(context).scale(_bodySize) * _bodyHeight;
+      final lineHeight = _lineHeight(context);
       return OverflowBox(
         alignment: Alignment.topLeft,
         minWidth: 0,

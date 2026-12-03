@@ -42,7 +42,10 @@ dependencies:
   flutter_svg: ^2.3.2
   supabase_flutter: ^2.18.3
   uuid: ^4.6.0
-  flutter_quill: ^11.6.0
+  # 11.6.0 with a patch for the spacing of checklists: see
+  # third_party/flutter_quill/PICNOTE.md.
+  flutter_quill:
+    path: third_party/flutter_quill
   firebase_core: ^5.1.0
   firebase_messaging: ^17.0.1
   url_launcher: ^6.3.3

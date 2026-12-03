@@ -29,7 +29,6 @@ class TaskRow extends StatefulWidget {
     this.author,
     this.handle,
     this.background = PnColors.cream,
-    this.minHeight = 36,
   });
 
   final Task task;
@@ -50,8 +49,9 @@ class TaskRow extends StatefulWidget {
   final Widget? handle;
   final Color background;
 
-  /// 36 on home; 44 on a list's page, where rows are 8 px apart.
-  final double minHeight;
+  /// The height of a one-line item, on home, on a list's page and in notes
+  /// alike (not on Reminders, whose rows say more).
+  static const minHeight = 32.0;
 
   @override
   State<TaskRow> createState() => _TaskRowState();
@@ -104,9 +104,10 @@ class _TaskRowState extends State<TaskRow> {
     final l10n = AppLocalizations.of(context);
     final task = widget.task;
     // The checkbox, tag and handle stand by the first line of the title, as
-    // in notes, however many lines it takes.
+    // in notes, however many lines it takes. A one-line row is 32 px tall,
+    // the checkbox centered in it.
     final lineHeight = MediaQuery.textScalerOf(context).scale(PnText.body.fontSize!) * PnText.body.height!;
-    final firstLine = math.max(PnCheck.size, lineHeight);
+    final firstLine = math.max(TaskRow.minHeight, math.max(PnCheck.size, lineHeight));
     final titleTop = (firstLine - lineHeight) / 2;
     Widget atFirstLine(Widget child) => SizedBox(
       height: firstLine,
@@ -120,8 +121,8 @@ class _TaskRowState extends State<TaskRow> {
       openBackground: widget.background.a == 0 ? PnColors.cream : widget.background,
       child: Container(
         color: widget.background,
-        constraints: BoxConstraints(minHeight: widget.minHeight),
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        // 8 px apart where it is used: 40 px from one checkbox to the next.
+        constraints: const BoxConstraints(minHeight: TaskRow.minHeight),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -330,7 +331,7 @@ class _AddTaskRowState extends State<AddTaskRow> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: (TaskRow.minHeight - PnCheck.size) / 2),
           child: Row(
             children: [
               Container(
@@ -390,7 +391,7 @@ class DraftTaskRow extends StatelessWidget {
     return Semantics(
       label: AppLocalizations.of(context).isTyping(member.name),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: (TaskRow.minHeight - PnCheck.size) / 2),
         child: Row(
           children: [
             Container(

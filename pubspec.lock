@@ -390,11 +390,10 @@ packages:
   flutter_quill:
     dependency: "direct main"
     description:
-      name: flutter_quill
-      sha256: "1f773f5f75e2628d80361c2c840c592791a0a157ebd587c9e37cf2cb8b8519b7"
-      url: "https://pub.dev"
-    source: hosted
-    version: "11.6.0"
+      path: "third_party/flutter_quill"
+      relative: true
+    source: path
+    version: "11.6.0+picnote.1"
   flutter_quill_delta_from_html:
     dependency: transitive
     description:

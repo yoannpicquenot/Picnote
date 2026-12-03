@@ -816,7 +816,11 @@ void main() {
     final long = find.ancestor(of: find.textContaining('Une tâche assez longue'), matching: find.byType(TaskRow));
     final check = find.descendant(of: long, matching: find.byType(PnCheck));
     expect(tester.getSize(check), const Size.square(PnCheck.size));
-    expect(tester.getTopLeft(check).dy, tester.getTopLeft(long).dy + 4, reason: 'by the first line, not centered');
+    expect(
+      tester.getTopLeft(check).dy,
+      tester.getTopLeft(long).dy + (TaskRow.minHeight - PnCheck.size) / 2,
+      reason: 'by the first line, not centered',
+    );
 
     router.go(Routes.note('ca'));
     await settle(tester);

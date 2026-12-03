@@ -297,7 +297,7 @@ class _ListScreenState extends State<ListScreen> {
                 key: ValueKey(t.id),
                 index: i,
                 enabled: open.length > 1,
-                // Rows 44 px tall, 8 px apart.
+                // Rows 8 px apart, as on home and in notes.
                 child: ContentWidth(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -305,7 +305,6 @@ class _ListScreenState extends State<ListScreen> {
                       task: t,
                       author: vm.authorOf(t),
                       background: Colors.transparent,
-                      minHeight: 44,
                       handle: open.length > 1
                           ? ReorderableDragStartListener(
                               index: i,
@@ -360,7 +359,6 @@ class _ListScreenState extends State<ListScreen> {
                     key: ValueKey(t.id),
                     task: t,
                     author: vm.authorOf(t),
-                    minHeight: 44,
                     onToggle: () => vm.toggle(t),
                     onRename: (title) => vm.rename(t, title),
                     onDelete: () => _deleteTask(t),
