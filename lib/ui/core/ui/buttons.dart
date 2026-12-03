@@ -51,11 +51,14 @@ class _PressableState extends State<Pressable> {
 }
 
 /// Primary: night. Secondary: snow with terraDark text. Tonal: peach with
-/// terraDark text. Tertiary: text only. Danger: red.
+/// terraDark text. Tertiary: the secondary action under the primary one in
+/// a sheet ("Cancel", "Remove the reminder"), soft peach with terraDark
+/// text; not on a peach surface, where its fill would vanish. Danger: red.
 enum PnButtonKind { primary, secondary, tonal, danger, tertiary }
 
 /// Full-width action. Disabled when [onPressed] is null (grey, not faded).
-class PnButton extends StatelessWidget {
+/// In a sheet's footer, a tertiary button stands 12 px under the primary.
+class PnButton extends StatefulWidget {
   const PnButton({
     super.key,
     required this.label,
@@ -86,8 +89,20 @@ class PnButton extends StatelessWidget {
   final Color? background;
   final Color? foreground;
 
+  /// Between a sheet's primary button and the tertiary one under it.
+  static const stackGap = 12.0;
+
+  @override
+  State<PnButton> createState() => _PnButtonState();
+}
+
+class _PnButtonState extends State<PnButton> {
+  /// Under a mouse or trackpad (tablets): only the tertiary button shows it.
+  bool _hover = false;
+
   @override
   Widget build(BuildContext context) {
+    final PnButton(:onPressed, :kind, :background, :foreground, :compact, :icon, :label) = widget;
     final enabled = onPressed != null;
     final (bg, fg) = !enabled
         ? (PnColors.grey500, PnColors.muted)
@@ -96,9 +111,12 @@ class PnButton extends StatelessWidget {
             PnButtonKind.secondary => (PnColors.snow, foreground ?? PnColors.terraDark),
             PnButtonKind.tonal => (PnColors.peach, foreground ?? PnColors.terraDark),
             PnButtonKind.danger => (PnColors.danger, PnColors.snow),
-            PnButtonKind.tertiary => (Colors.transparent, foreground ?? PnColors.ink),
+            PnButtonKind.tertiary => (
+              _hover ? PnColors.peachSoftHover : PnColors.peachSoft,
+              foreground ?? PnColors.terraDark,
+            ),
           };
-    return Pressable(
+    final button = Pressable(
       onTap: onPressed,
       scale: 0.98,
       builder: (context, pressed) => AnimatedContainer(
@@ -112,7 +130,7 @@ class PnButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[PnIcon(icon!, color: fg, size: 20), const SizedBox(width: 8)],
+            if (icon != null) ...[PnIcon(icon, color: fg, size: 20), const SizedBox(width: 8)],
             Flexible(
               child: Text(
                 label,
@@ -124,17 +142,24 @@ class PnButton extends StatelessWidget {
         ),
       ),
     );
+    if (kind != PnButtonKind.tertiary || !enabled) return button;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: button,
+    );
   }
 }
 
 /// The pressed state of a button whose resting color is [bg]: night
 /// darkens to terraPressed, snow to cream100, peach to its pressed tone,
-/// red to a deeper red, nothing to peach; a list's own color darkens.
+/// red to a deeper red, soft peach to peach; a list's own color darkens.
 Color pressedColor(Color bg) {
   if (bg == PnColors.night) return PnColors.terraPressed;
   if (bg == PnColors.snow) return PnColors.cream100;
   if (bg == PnColors.peach) return PnColors.tonalPressed;
   if (bg == PnColors.danger) return PnColors.dangerPressed;
+  if (bg == PnColors.peachSoft || bg == PnColors.peachSoftHover) return PnColors.peach;
   if (bg == Colors.transparent) return PnColors.peach;
   return Color.lerp(bg, Colors.black, 0.28)!;
 }

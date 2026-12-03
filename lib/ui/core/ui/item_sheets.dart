@@ -36,7 +36,7 @@ class _DaySheetState extends State<DaySheet> {
         children: [
           PnButton(label: l10n.save, onPressed: () => Navigator.pop<(DateTime?,)>(context, (_day,))),
           if (widget.initial != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: PnButton.stackGap),
             PnButton(
               label: l10n.removeDeadline,
               kind: PnButtonKind.tertiary,
@@ -128,7 +128,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
         children: [
           PnButton(label: l10n.save, onPressed: () => Navigator.pop<(Reminder?,)>(context, (_r,))),
           if (widget.initial != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: PnButton.stackGap),
             PnButton(
               label: l10n.removeReminder,
               kind: PnButtonKind.tertiary,

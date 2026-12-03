@@ -266,13 +266,7 @@ class _EditableRowState extends State<EditableRow> {
             Row(
               children: [
                 Expanded(
-                  child: PnButton(
-                    label: l10n.cancel,
-                    kind: PnButtonKind.tertiary,
-                    foreground: PnColors.terra,
-                    compact: true,
-                    onPressed: _cancel,
-                  ),
+                  child: PnButton(label: l10n.cancel, kind: PnButtonKind.tertiary, compact: true, onPressed: _cancel),
                 ),
                 const SizedBox(width: 8),
                 Expanded(

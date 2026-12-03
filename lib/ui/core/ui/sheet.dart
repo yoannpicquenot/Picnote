@@ -154,7 +154,7 @@ class ConfirmSheet extends StatelessWidget {
             kind: danger ? PnButtonKind.danger : PnButtonKind.primary,
             onPressed: () => Navigator.pop(context, true),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: PnButton.stackGap),
           PnButton(label: cancelLabel, kind: PnButtonKind.tertiary, onPressed: () => Navigator.pop(context, false)),
         ],
       ),

@@ -335,7 +335,7 @@ class ShareConfirmSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PnButton(label: makePersonal ? l10n.makePersonal : l10n.share, onPressed: () => Navigator.pop(context, true)),
-          const SizedBox(height: 6),
+          const SizedBox(height: PnButton.stackGap),
           PnButton(label: l10n.cancel, kind: PnButtonKind.tertiary, onPressed: () => Navigator.pop(context, false)),
         ],
       ),

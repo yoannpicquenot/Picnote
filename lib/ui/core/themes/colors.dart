@@ -9,6 +9,13 @@ abstract final class PnColors {
   static const terraPressed = Color(0xFF5B301F);
   static const peach = Color(0xFFFCE0C4);
 
+  /// The secondary button of a sheet ("Cancel" under the main one), at
+  /// rest (pn-peach-soft, surface-secondary); pressed, it is [peach].
+  static const peachSoft = Color(0xFFFDEEDE);
+
+  /// The same button under a mouse or trackpad (pn-peach-soft-hover).
+  static const peachSoftHover = Color(0xFFFCE7D1);
+
   /// Outline of snow cards (inputs keep the full [peach] at rest).
   static const peachLine = Color(0x8CFCE0C4);
 
