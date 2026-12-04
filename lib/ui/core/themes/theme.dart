@@ -87,7 +87,7 @@ abstract final class AppTheme {
     highlightColor: Colors.transparent,
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: PnColors.night,
+      backgroundColor: PnColors.ink,
       contentTextStyle: TextStyle(
         fontFamily: PnFonts.body,
         fontWeight: FontWeight.w500,

@@ -25,7 +25,6 @@ abstract final class PnColors {
   static const cream100 = Color(0xFFFEF1E2);
   static const snow = Color(0xFFFFFDFA);
   static const ink = Color(0xFF171311);
-  static const night = Color(0xFF1C120D);
   static const muted = Color(0xFF7B6C65);
   static const line = Color(0xFFE2DDDC);
   static const grey500 = Color(0xFFC3B6AF);
@@ -35,7 +34,7 @@ abstract final class PnColors {
   static const sageInk = Color(0xFF2C564B);
   static const danger = Color(0xFFBC2F2F);
   static const roseBg = Color(0xFFF6DDDB);
-  static const scrim = Color(0x591C120D);
+  static const scrim = Color(0x59171311);
   static const translucentSnow = Color(0x8CFFFDFA);
 
   // Pressed states (picnote-colors-tokens.css, --state-*).

@@ -268,8 +268,8 @@ class UnderlinedLink extends StatelessWidget {
 class DateTimeSheet extends StatefulWidget {
   const DateTimeSheet({super.key, required this.initial, this.theme = calendarTheme});
 
-  /// The chosen day in night on peach, today ringed in peach.
-  static const calendarTheme = ListTheme(PnColors.peach, PnColors.night);
+  /// The chosen day in ink on peach, today ringed in peach.
+  static const calendarTheme = ListTheme(PnColors.peach, PnColors.ink);
 
   final Reminder initial;
   final ListTheme theme;
@@ -492,7 +492,7 @@ class ChipFill extends StatelessWidget {
   }
 }
 
-/// A 44 px chip: night when chosen, peach otherwise.
+/// A 44 px chip: ink when chosen, peach otherwise.
 class PeachChip extends StatelessWidget {
   const PeachChip({super.key, required this.label, required this.selected, required this.onTap});
 
@@ -533,7 +533,7 @@ class PeachChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: _padding),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? PnColors.night : PnColors.peach,
+            color: selected ? PnColors.ink : PnColors.peach,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Text(

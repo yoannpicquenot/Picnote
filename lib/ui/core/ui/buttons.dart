@@ -50,7 +50,7 @@ class _PressableState extends State<Pressable> {
   }
 }
 
-/// Primary: night. Secondary: snow with terraDark text. Tonal: peach with
+/// Primary: ink. Secondary: snow with terraDark text. Tonal: peach with
 /// terraDark text. Tertiary: the secondary action under the primary one in
 /// a sheet ("Cancel", "Remove the reminder"), soft peach with terraDark
 /// text; not on a peach surface, where its fill would vanish. Danger: red.
@@ -107,7 +107,7 @@ class _PnButtonState extends State<PnButton> {
     final (bg, fg) = !enabled
         ? (PnColors.grey500, PnColors.muted)
         : switch (kind) {
-            PnButtonKind.primary => (background ?? PnColors.night, foreground ?? PnColors.peach),
+            PnButtonKind.primary => (background ?? PnColors.ink, foreground ?? PnColors.peach),
             PnButtonKind.secondary => (PnColors.snow, foreground ?? PnColors.terraDark),
             PnButtonKind.tonal => (PnColors.peach, foreground ?? PnColors.terraDark),
             PnButtonKind.danger => (PnColors.danger, PnColors.snow),
@@ -151,11 +151,11 @@ class _PnButtonState extends State<PnButton> {
   }
 }
 
-/// The pressed state of a button whose resting color is [bg]: night
+/// The pressed state of a button whose resting color is [bg]: ink
 /// darkens to terraPressed, snow to cream100, peach to its pressed tone,
 /// red to a deeper red, soft peach to peach; a list's own color darkens.
 Color pressedColor(Color bg) {
-  if (bg == PnColors.night) return PnColors.terraPressed;
+  if (bg == PnColors.ink) return PnColors.terraPressed;
   if (bg == PnColors.snow) return PnColors.cream100;
   if (bg == PnColors.peach) return PnColors.tonalPressed;
   if (bg == PnColors.danger) return PnColors.dangerPressed;
@@ -283,7 +283,7 @@ class IconChip extends StatelessWidget {
   }
 }
 
-/// "+ New list", "+ New note": a small night pill at the top right of the
+/// "+ New list", "+ New note": a small ink pill at the top right of the
 /// Lists and Notes tabs.
 class NewPill extends StatelessWidget {
   const NewPill({super.key, required this.label, required this.onTap});
@@ -299,7 +299,7 @@ class NewPill extends StatelessWidget {
       child: Container(
         height: 36,
         padding: const EdgeInsets.fromLTRB(8, 0, 12, 0),
-        decoration: BoxDecoration(color: PnColors.night, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: PnColors.ink, borderRadius: BorderRadius.circular(14)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

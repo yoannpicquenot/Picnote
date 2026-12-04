@@ -65,7 +65,7 @@ void showToast(
                         decoration: BoxDecoration(color: PnColors.peach, borderRadius: BorderRadius.circular(12)),
                         child: Text(
                           action ?? l10n.undo,
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: PnColors.night),
+                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: PnColors.ink),
                         ),
                       ),
                     ),
@@ -156,7 +156,7 @@ class _TopToastState extends State<_TopToast> with SingleTickerProviderStateMixi
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440, minHeight: 52),
                 child: Material(
-                  color: PnColors.night,
+                  color: PnColors.ink,
                   borderRadius: BorderRadius.circular(18),
                   elevation: 0,
                   child: Container(
